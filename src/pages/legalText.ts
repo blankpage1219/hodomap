@@ -53,7 +53,7 @@ export const PRIVACY: LegalDoc = {
       paragraphs: ['本サービスは、次のサービスを使って運営しています。各社のプライバシーポリシーもあわせてご確認ください。'],
       items: [
         'Supabase（データの保存、ログイン）。データは東京リージョンに保存しています',
-        'Cloudflare（画面の配信）',
+        'Cloudflare（画面の配信、お問い合わせのメールの受け取り）',
         'Google（Googleログインを使う場合）',
         'Resend（登録の確認・パスワードの再設定など、ログインに関わるメールの送信）',
       ],
@@ -76,7 +76,7 @@ export const PRIVACY: LegalDoc = {
     },
     {
       heading: '8. お問い合わせ',
-      paragraphs: ['【お問い合わせ先】'],
+      paragraphs: ['メール：hello@hodomap.com'],
     },
     {
       heading: '9. 改定',
