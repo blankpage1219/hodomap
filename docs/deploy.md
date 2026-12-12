@@ -7,8 +7,8 @@
 > はじめは Cloudflare Pages の予定だったが、2026-12 時点の Cloudflare は新しいサイトに Workers を勧めていて、
 > 管理画面の「Create app」からは Workers の設定画面になる。画面だけのアプリなら Workers でも同じように公開できるので、Workers にした。
 
-> 仮公開の間は、ほかの人は実際には使えない：Supabase標準のメールは、Supabaseのプロジェクトのメンバーにしか届かないので、
-> 知らない人が登録しても確認メールが届かず、登録が終わらない（Resendに切り替えるまで）。
+> ログインのメールは 2026-12-13 から Resend 経由で `ほどマップ <no-reply@hodomap.com>` から送っている。
+> ほかの人も、自分で登録して確認メールを受け取れる（手順は `docs/email-setup.md`）。
 
 ## しくみ
 
@@ -88,7 +88,7 @@
 ## あとでやること
 
 - **Googleログイン**：Google Cloud で OAuth のクライアントを作り、Supabase の Authentication → Providers → Google に入れる
-- **メールをResendに切り替える**：手順は `docs/email-setup.md`（問い合わせ用の hello@hodomap.com もそこに）。日本語の文面は `supabase/templates` にある
+- **メールをResendに切り替える**：済み（2026-12-13）。問い合わせ用の hello@hodomap.com は `docs/email-setup.md` のB
 - **独自ドメイン**：済み（2026-12-11）。Workers の **ドメイン** タブ →「ドメインを追加」で hodomap.com を付けた
 - **ロボットよけ**：順番が大事。①CloudflareでTurnstileの鍵を作る → ②`VITE_TURNSTILE_SITE_KEY` をビルド変数に足して公開し直す → ③**最後に**SupabaseのAuthentication → Attack Protection でCaptchaをオンにして秘密の鍵を入れる。③を先にすると、鍵のない画面からログインできなくなる
 - **バックアップ**：`docs/backup/README.md` の手順
