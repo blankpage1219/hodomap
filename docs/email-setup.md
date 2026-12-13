@@ -68,6 +68,8 @@ Supabase → **Authentication** → **Emails** → **Templates**。`supabase/tem
 
 ## B. 問い合わせ用のアドレス hello@hodomap.com（10分ほど）
 
+> **2026-12-14 済み**：Cloudflare Email Routing で hello@hodomap.com → 諒さんのGmail に転送。宛先のGmailはCloudflareのアカウントのアドレスと同じなので、確認メールなしで最初から「検証済み」になった。別のGmailアカウントから送って、受信トレイに届くことを確認した。
+
 1. Cloudflare → hodomap.com → **メール（Email）** → **Email Routing** → **始める（Get started）**
 2. カスタムアドレス：`hello` → 転送先：今の Gmail
 3. Gmail に Cloudflare から確認メールが届くので、リンクを押す
