@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { HodomapMark } from './HodomapMark'
 import { PRIVACY, TERMS } from './legalText'
 import { SampleMap } from './SampleMap'
+import { usePageMeta } from './pageMeta'
 import { MAP_TYPE_GUIDE, MAP_TYPE_LABEL, MAP_TYPE_PICK_ORDER } from '../features/editor/model'
 import styles from './StaticPages.module.css'
 
@@ -13,89 +14,93 @@ const TYPES = MAP_TYPE_PICK_ORDER.map((type) => ({
   how: MAP_TYPE_GUIDE[type].how,
 }))
 
-export const LandingPage = () => (
-  <main className={styles.landing}>
-    <section className={styles.hero}>
-      <HodomapMark size={148} className={styles.mark} />
-      <h1 className={styles.name}>ほどマップ</h1>
-      {/* スマホで変なところで折れないよう、意味のまとまりで折り返す */}
-      <p className={styles.catch}>
-        <span>頭の中のモヤモヤを、</span>
-        <span>出して、ほどいて、整える。</span>
-      </p>
-      <p className={styles.lead}>
-        やることも、気持ちも、絡まったままで大丈夫。思いつくまま書き出して、つないでいくと、次の一歩が見えてきます。
-      </p>
-      <div className={styles.actions}>
+export const LandingPage = () => {
+  usePageMeta('/')
+  return (
+    <main className={styles.landing}>
+      <section className={styles.hero}>
+        <HodomapMark size={148} className={styles.mark} />
+        <h1 className={styles.name}>ほどマップ</h1>
+        {/* スマホで変なところで折れないよう、意味のまとまりで折り返す */}
+        <p className={styles.catch}>
+          <span>頭の中のモヤモヤを、</span>
+          <span>出して、ほどいて、整える。</span>
+        </p>
+        <p className={styles.lead}>
+          やることも、気持ちも、絡まったままで大丈夫。思いつくまま書き出して、つないでいくと、次の一歩が見えてきます。
+        </p>
+        <div className={styles.actions}>
+          <Link to="/signup" className={styles.primary}>
+            はじめる
+          </Link>
+          <Link to="/login" className={styles.secondary}>
+            ログイン
+          </Link>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2>こんなときに</h2>
+        <ul className={styles.scenes}>
+          <li>やることが多すぎて、何から手をつければいいか分からない</li>
+          <li>考えがぐるぐるして、同じところを回っている</li>
+          <li>言いたいことはあるのに、うまく言葉にならない</li>
+          <li>決めなきゃいけないのに、決めきれない</li>
+        </ul>
+      </section>
+
+      <figure className={styles.sample}>
+        <SampleMap className={styles.sampleMap} />
+        <figcaption>例：今週のモヤモヤを、3つに分けて整えたマップ</figcaption>
+      </figure>
+
+      <section className={styles.section}>
+        <h2>したいことで、形を選ぶ</h2>
+        <p className={styles.sectionLead}>形を選ぶと、空いているところに問いかけが出ます。白紙でも、手が止まりません。</p>
+        <div className={styles.types}>
+          {TYPES.map((t) => (
+            <div key={t.name} className={styles.type}>
+              <h3>{t.want}</h3>
+              <p className={styles.typeName}>{t.name}</p>
+              <p>{t.how}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.features} aria-label="ほどマップの特長">
+        <div className={styles.feature}>
+          <h2>どの端末でも、枚数を気にせず</h2>
+          <p>スマホで書いて、PCで続きを。通常の利用で、マップの枚数に制限はありません。</p>
+        </div>
+        <div className={styles.feature}>
+          <h2>書いたことは、あなただけのもの</h2>
+          <p>ほかの人からは見えません。中身を広告に使ったり、勝手にAIへ送ったりもしません。</p>
+        </div>
+        <div className={styles.feature}>
+          <h2>静かな画面</h2>
+          <p>広告も、急かす通知もありません。考えることだけに集中できます。</p>
+        </div>
+      </section>
+
+      <section className={styles.closing}>
         <Link to="/signup" className={styles.primary}>
-          はじめる
+          まずは1枚、書き出してみる
         </Link>
-        <Link to="/login" className={styles.secondary}>
-          ログイン
-        </Link>
-      </div>
-    </section>
+      </section>
 
-    <section className={styles.section}>
-      <h2>こんなときに</h2>
-      <ul className={styles.scenes}>
-        <li>やることが多すぎて、何から手をつければいいか分からない</li>
-        <li>考えがぐるぐるして、同じところを回っている</li>
-        <li>言いたいことはあるのに、うまく言葉にならない</li>
-        <li>決めなきゃいけないのに、決めきれない</li>
-      </ul>
-    </section>
-
-    <figure className={styles.sample}>
-      <SampleMap className={styles.sampleMap} />
-      <figcaption>例：今週のモヤモヤを、3つに分けて整えたマップ</figcaption>
-    </figure>
-
-    <section className={styles.section}>
-      <h2>したいことで、形を選ぶ</h2>
-      <p className={styles.sectionLead}>形を選ぶと、空いているところに問いかけが出ます。白紙でも、手が止まりません。</p>
-      <div className={styles.types}>
-        {TYPES.map((t) => (
-          <div key={t.name} className={styles.type}>
-            <h3>{t.want}</h3>
-            <p className={styles.typeName}>{t.name}</p>
-            <p>{t.how}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section className={styles.features} aria-label="ほどマップの特長">
-      <div className={styles.feature}>
-        <h2>どの端末でも、枚数を気にせず</h2>
-        <p>スマホで書いて、PCで続きを。通常の利用で、マップの枚数に制限はありません。</p>
-      </div>
-      <div className={styles.feature}>
-        <h2>書いたことは、あなただけのもの</h2>
-        <p>ほかの人からは見えません。中身を広告に使ったり、勝手にAIへ送ったりもしません。</p>
-      </div>
-      <div className={styles.feature}>
-        <h2>静かな画面</h2>
-        <p>広告も、急かす通知もありません。考えることだけに集中できます。</p>
-      </div>
-    </section>
-
-    <section className={styles.closing}>
-      <Link to="/signup" className={styles.primary}>
-        まずは1枚、書き出してみる
-      </Link>
-    </section>
-
-    <footer className={styles.footer}>
-      <Link to="/terms">利用規約</Link>
-      <Link to="/privacy">プライバシーポリシー</Link>
-    </footer>
-  </main>
-)
+      <footer className={styles.footer}>
+        <Link to="/terms">利用規約</Link>
+        <Link to="/privacy">プライバシーポリシー</Link>
+      </footer>
+    </main>
+  )
+}
 
 /** S-07 利用規約・プライバシーポリシー（本文は legalText.ts。公開前に【】を埋める） */
 export const LegalPage = ({ kind }: { kind: 'terms' | 'privacy' }) => {
   const doc = kind === 'terms' ? TERMS : PRIVACY
+  usePageMeta(`/${kind}`, doc.title)
   return (
     <main className="page">
       <article className={styles.legal}>
