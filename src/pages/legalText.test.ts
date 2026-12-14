@@ -18,4 +18,9 @@ describe('利用規約・プライバシーポリシーの本文', () => {
     expect(all).not.toContain('無制限')
     expect(all).not.toContain('誰にも見られない')
   })
+  it('本文に【】（埋め忘れ）が残っていない（制定日は公開日に入れる）', () => {
+    for (const doc of [TERMS, PRIVACY]) {
+      expect(JSON.stringify({ ...doc, footer: '' })).not.toContain('【')
+    }
+  })
 })
