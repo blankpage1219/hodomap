@@ -43,12 +43,12 @@ export const canConnect = (
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const child = byId.get(childId)
   const parent = byId.get(newParentId)
-  if (!child || !parent) return { ok: false, reason: 'ノードが見つかりません' }
-  if (child.isRoot) return { ok: false, reason: '真ん中のノードは誰かの子にできません' }
-  if (child.mapId !== parent.mapId) return { ok: false, reason: '別のマップのノードにはつなげません' }
+  if (!child || !parent) return { ok: false, reason: 'ことばが見つかりません' }
+  if (child.isRoot) return { ok: false, reason: '真ん中のことばは、ほかのことばにつなげません' }
+  if (child.mapId !== parent.mapId) return { ok: false, reason: '別のマップのことばにはつなげません' }
   if (childId === newParentId) return { ok: false, reason: '自分自身にはつなげません' }
   if (subtreeIds(nodes, childId).includes(newParentId)) {
-    return { ok: false, reason: '自分の子や孫にはつなげません' }
+    return { ok: false, reason: '自分からひろげた先にはつなげません' }
   }
   return { ok: true }
 }

@@ -20,7 +20,7 @@ describe('exportMarkdown', () => {
         '    - 会議が長い',
         '- 評価が不安',
         '',
-        '## つながっていないノード',
+        '## はなれたことば',
         '- 転職？',
         '',
       ].join('\n'),
@@ -43,7 +43,7 @@ describe('exportMarkdown', () => {
 
   it('循環したデータでも止まる', () => {
     const md = exportMarkdown('radial', [], [root('r'), node('x', 'y', { content: 'X' }), node('y', 'x', { content: 'Y' })])
-    expect(md).toContain('## つながっていないノード')
+    expect(md).toContain('## はなれたことば')
   })
 })
 

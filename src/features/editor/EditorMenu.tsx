@@ -143,7 +143,7 @@ export const EditorMenu = ({
                 disabled={guideBusy}
                 onChange={(e) => void toggleGuide(e.target.checked)}
               />
-              空のノードに問いかけを出す
+              空のことばに問いかけを出す
             </label>
             <p className={styles.menuNote}>ほかのマップにも効きます（設定画面と同じ）</p>
             <hr className={styles.menuDivider} />

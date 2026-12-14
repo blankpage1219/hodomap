@@ -220,7 +220,7 @@ export const MapEditorPage = () => {
           <div className={styles.canvas}>
             {connectingId && (
               <div className={styles.connectBanner} role="status">
-                <span>つなぐ先（新しい親）のノードを選んでください</span>
+                <span>つなぐ先のことばを選んでください</span>
                 <button type="button" className="secondary" onClick={cancelConnect}>
                   やめる
                 </button>

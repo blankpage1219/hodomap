@@ -253,7 +253,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
       const check = canConnect(nodes, connectingId, parentId)
       if (!check.ok) return set({ notice: check.reason })
       const r = reconnectBranch(nodes, connectingId, parentId)
-      if (!r) return set({ notice: 'すでにこのノードにつながっています' })
+      if (!r) return set({ notice: 'すでにこのことばにつながっています' })
       apply(r, { connectingId: null, selectedId: connectingId, notice: null })
     },
 

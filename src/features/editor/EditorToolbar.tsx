@@ -4,7 +4,7 @@ import styles from './MapEditor.module.css'
 
 /**
  * 画面下のツールバー。
- * スマホ：選んだノードに対する「＋子・＋下・削除・線を切る・つなぎ直す」（片手で親指が届く位置）
+ * スマホ：選んだノードに対する「＋ひろげる・＋下・削除・線を切る・つなぎ直す」（片手で親指が届く位置）
  * PC：キー操作の案内と、同じボタン（キーを知らなくても使えるように）
  */
 export const EditorToolbar = ({ positionOf }: { positionOf: (id: string) => Point | undefined }) => {
@@ -23,11 +23,11 @@ export const EditorToolbar = ({ positionOf }: { positionOf: (id: string) => Poin
   return (
     <div className={styles.toolbar}>
       <p className={styles.keyHint}>
-        クリックで選ぶ／ダブルクリックで編集／ドラッグで枝ごと移動／空白をダブルクリックで浮いたノード　Tab：子を追加　Enter：下に追加　Delete：削除　⌘Z：元に戻す
+        クリックで選ぶ／ダブルクリックで編集／ドラッグで枝ごと移動／空白をダブルクリックで、はなれたことば　Tab：ひろげる　Enter：下に追加　Delete：削除　⌘Z：元に戻す
       </p>
       <div className={styles.toolbarButtons}>
         <button type="button" className="secondary" disabled={disabled} onClick={() => selected && addChild(selected.id)}>
-          ＋子
+          ＋ひろげる
         </button>
         <button
           type="button"
@@ -61,7 +61,7 @@ export const EditorToolbar = ({ positionOf }: { positionOf: (id: string) => Poin
           className="secondary"
           disabled={disabled || !canDetach}
           aria-label="線を切る"
-          title="親とのつながりを切って、浮いたノードにする"
+          title="つなぐ先との線を切って、はなれたことばにする"
           onClick={() => {
             const at = selected && positionOf(selected.id)
             if (selected && at) detach(selected.id, at)
@@ -75,7 +75,7 @@ export const EditorToolbar = ({ positionOf }: { positionOf: (id: string) => Poin
           className="secondary"
           disabled={disabled || selected?.isRoot}
           aria-label="つなぎ直す"
-          title="選んでいるノードを、別のノードの子につなぎ直す"
+          title="選んでいることばを、別のことばにつなぎ直す"
           onClick={() => selected && startConnect(selected.id)}
         >
           <span className={styles.longLabel}>つなぎ直す</span>

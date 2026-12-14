@@ -105,9 +105,9 @@ const GuideSection = ({ initial }: { initial: boolean }) => {
       </h2>
       <label className={styles.switchRow}>
         <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />
-        空のノードに問いかけを出す
+        空のことばに問いかけを出す
       </label>
-      <p className="sub">「何があった？」「なぜそうなった？」のような問いかけを、書く前の空のノードに薄く出します。慣れたらオフにできます。</p>
+      <p className="sub">「何があった？」「なぜそうなった？」のような問いかけを、書く前の空のことばに薄く出します。慣れたらオフにできます。</p>
       {error && (
         <p className={styles.error} role="alert">
           {error}

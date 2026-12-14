@@ -44,7 +44,7 @@ export const exportMarkdown = (
     .filter((n) => !n.isRoot)
     .sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0))
   if (floating.length) {
-    out.push('', '## つながっていないノード')
+    out.push('', '## はなれたことば')
     for (const f of floating) {
       out.push(item(f.content, 0))
       walk(f.id, 1)

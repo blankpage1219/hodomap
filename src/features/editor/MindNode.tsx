@@ -90,7 +90,7 @@ const NodeTextEditor = ({ id, initial, hint }: { id: string; initial: string; hi
       rows={Math.max(1, text.split('\n').length)}
       maxLength={MAX_CONTENT}
       placeholder={hint}
-      aria-label="ノードの文字"
+      aria-label="ことば"
       onChange={(e) => setText(e.target.value)}
       onKeyDown={onKeyDown}
       onBlur={() => finish(text)}
