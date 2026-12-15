@@ -2,7 +2,7 @@
 
 ほどマップは Cloudflare **Workers**（Static Assets）で公開している。
 今の公開URL：**https://hodomap.com**（2026-12-11 に Cloudflare で購入・Workers に接続。1年 $11.17、自動更新）
-前のURL https://hodomap.blankpage1219.workers.dev も、今は同じアプリを出している。
+前のURL https://hodomap.blankpage1219.workers.dev は 2026-12-15 に止めた（Workers の Settings → Domains & Routes で「本番 Worker URL」をオフ。Supabase の Redirect URLs からも削除）。
 
 > はじめは Cloudflare Pages の予定だったが、2026-12 時点の Cloudflare は新しいサイトに Workers を勧めていて、
 > 管理画面の「Create app」からは Workers の設定画面になる。画面だけのアプリなら Workers でも同じように公開できるので、Workers にした。
@@ -64,7 +64,7 @@
    （スマホからは https://supabase.com/dashboard/project/elizhyczfsdhjcurlovj/auth/url-configuration を直接開くと早い）
 2. **Site URL**：`https://hodomap.com`（ここには `*` を使えない）
 3. **Redirect URLs**：`https://hodomap.com/**`（末尾の `/**` を忘れると、`/reset-password` に戻れない）
-   - 前のURL `https://hodomap.blankpage1219.workers.dev/**` は、ホーム画面に古いアプリを置いている人がいるうちは残す
+   - 前のURL `https://hodomap.blankpage1219.workers.dev/**` は 2026-12-15 に消した（前のURL自体を止めたため）
 4. 開発用の `http://localhost:5173/**` は消さずに残す
 
 ## 4. 公開したら確かめること（2026-12-10 すべてOK）
