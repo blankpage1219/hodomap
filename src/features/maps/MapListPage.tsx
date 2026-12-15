@@ -13,6 +13,7 @@ import {
   SORT_KEYS,
   SORT_LABEL,
   takeMap,
+  takeNewMapRequest,
   withListParams,
   type MapListItem,
   type SortKey,
@@ -188,11 +189,21 @@ export const MapListPage = () => {
     setPickerOpen(true)
   }
 
+  // ショートカット「新しいマップ」（/maps?new=1）から開いたら、すぐ形を選ぶ画面を出す。閉じたら目印をURLから消す
+  const newMapRest = takeNewMapRequest(searchParams)
+  const showPicker = pickerOpen || newMapRest !== null
+  const closePicker = () => {
+    setPickerOpen(false)
+    if (newMapRest) setSearchParams(newMapRest, { replace: true })
+  }
+
   const create = async (type: MapType) => {
     setCreating(true)
     setCreateError(null)
     try {
       const id = await createMap(type)
+      // 戻るボタンで一覧に戻ったとき、形を選ぶ画面がまた出ないよう、目印を消してから移る
+      if (newMapRest) setSearchParams(newMapRest, { replace: true })
       navigate(`/maps/${id}`)
     } catch (e) {
       setCreateError(createErrorMessage(e instanceof Error ? e.message : (e as { message?: string })?.message))
@@ -395,11 +406,11 @@ export const MapListPage = () => {
       )}
 
       <TypePickerDialog
-        open={pickerOpen}
+        open={showPicker}
         busy={creating}
         error={createError}
         onPick={(type) => void create(type)}
-        onClose={() => setPickerOpen(false)}
+        onClose={closePicker}
       />
     </div>
   )

@@ -9,6 +9,7 @@ import {
   parseListParams,
   putBackMap,
   takeMap,
+  takeNewMapRequest,
   withListParams,
   type MapListItem,
 } from './listModel'
@@ -163,5 +164,15 @@ describe('takeMap・putBackMap（ゴミ箱へ入れる・元に戻す）', () =>
   })
   it('もう入っていれば二重にしない', () => {
     expect(putBackMap(items, item('a'))).toHaveLength(3)
+  })
+})
+
+describe('ショートカット「新しいマップ」の目印', () => {
+  it('?new=1 があれば、それだけを取り除いた条件を返す（ほかの条件は残す）', () => {
+    const rest = takeNewMapRequest(new URLSearchParams('new=1&sort=name&tag=仕事'))
+    expect(rest?.toString()).toBe(new URLSearchParams('sort=name&tag=仕事').toString())
+  })
+  it('目印がなければ null（形を選ぶ画面は出さない）', () => {
+    expect(takeNewMapRequest(new URLSearchParams('sort=name'))).toBeNull()
   })
 })

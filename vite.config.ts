@@ -44,6 +44,21 @@ export default defineConfig({
           // Androidがアイコンを丸や角丸に切り抜いても、マークが欠けないように余白を広くとった版
           { src: '/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // アイコンを長押し（PCは右クリック）したときのメニュー。Android・PCで出る（iPhoneは出ない）
+        shortcuts: [
+          {
+            name: '新しいマップ',
+            short_name: '新しいマップ',
+            url: '/maps?new=1',
+            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'マップの一覧',
+            short_name: '一覧',
+            url: '/maps',
+            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
       },
       workbox: {
         // 画面の部品（JS・CSS・画像）だけを端末に置く。マップの中身（Supabaseとの通信）は置かない

@@ -50,6 +50,17 @@ export const withListParams = (base: URLSearchParams, next: ListParams): URLSear
   return sp
 }
 
+/** アプリのショートカット「新しいマップ」から開いたときの目印（/maps?new=1） */
+export const NEW_MAP_PARAM = 'new'
+
+/** 目印があれば、それを取り除いたURLの条件を返す（なければ null）。形を選ぶ画面を1回だけ出すため */
+export const takeNewMapRequest = (sp: URLSearchParams): URLSearchParams | null => {
+  if (!sp.has(NEW_MAP_PARAM)) return null
+  const rest = new URLSearchParams(sp)
+  rest.delete(NEW_MAP_PARAM)
+  return rest
+}
+
 export const UNTITLED = '無題のマップ'
 
 /** 一覧に出す名前：真ん中のノードの1行目。空なら「無題のマップ」 */
