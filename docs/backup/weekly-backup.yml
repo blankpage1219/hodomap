@@ -27,8 +27,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Ubuntu の apt の age は古く（1.1系）、Mac の age 1.4 が作る量子耐性の鍵（age1pq1...）を読めない。
+      # そこで Go から版を決めて入れる（Go のチェックサムデータベースで、中身が改ざんされていないかが自動で確かめられる）
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
       - name: age（暗号化の道具）を入れる
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+        run: |
+          set -euo pipefail
+          go install filippo.io/age/cmd/age@v1.4.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: age の版を確かめる
+        run: age --version
 
       - name: DBの中身を書き出す（PostgreSQL 17 の pg_dump）
         env:

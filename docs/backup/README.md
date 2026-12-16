@@ -1,6 +1,6 @@
 # バックアップと復元（詳細設計書 8章）
 
-2026-12-07にひな形を作成。**まだ動いていない**（下の「準備」をしてから動く）。公開前に一度、復元テストをする。
+2026-12-07にひな形を作成。2026-12-16：hodomap-backup（Private）を作成、鍵を作成（諒さん）。**まだ動いていない**（下の「準備」をしてから動く）。公開前に一度、復元テストをする。
 
 ## しくみ
 
@@ -19,7 +19,7 @@
    brew install age
    age-keygen -o hodomap-backup-key.txt
    ```
-   - 画面に出る `Public key: age1...` が **閉じる鍵**
+   - 画面に出る `Public key: age1...` が **閉じる鍵**（age 1.4 では量子耐性の鍵 `age1pq1...` になり、2,000字ほどと長い。GitHub Actions 側も age 1.4 を Go から入れるようにしてある）
    - `hodomap-backup-key.txt` の中身が **開ける鍵**。パスワード管理アプリなど安全な場所に保存し、ファイルは消す。**なくすとバックアップを開けない**
 3. **閉じる鍵を登録**：`hodomap-backup` → Settings → Secrets and variables → Actions → **Variables** に `AGE_RECIPIENT`（値は `age1...`）
 4. **DBの接続先を登録**：Supabase → Connect → **Session pooler** の接続文字列（`postgresql://postgres.xxxx:[パスワード]@aws-...pooler.supabase.com:5432/postgres`）を、同じ画面の **Secrets** に `SUPABASE_DB_URL` として登録。GitHubの実行環境はIPv6につながらないので、Direct connectionではなくSession poolerを使う
