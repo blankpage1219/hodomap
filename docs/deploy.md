@@ -90,6 +90,20 @@
 ## あとでやること
 
 - **Googleログイン**：Google Cloud で OAuth のクライアントを作り、Supabase の Authentication → Providers → Google に入れる。**そのあとで**ビルド変数に `VITE_GOOGLE_LOGIN=on` を足して公開し直すと、ログイン画面に「Googleで続ける」が出る（2026-12-16から。Supabase側がオフのままボタンを出すと、押した人が英語のエラー画面に飛ぶため）
+  - **2026-12-17 にGoogle側とSupabase側の設定まで済んだ**（ボタンを出すのはまだ）
+    - Google Cloud のプロジェクト：`hodomap-1219`（IDはあとから変えられない。12/16に作った `hodomap-517908` は数字が自動で付いたので削除した）
+    - Google Auth Platform：アプリ名「ほどマップ」、対象は外部、公開の状態は**テスト中**。ホームページ・プライバシーポリシー・利用規約は hodomap.com の各ページ、承認済みドメインは `hodomap.com`。ロゴは入れていない（入れるとGoogleの確認が要る）
+    - スコープ：`openid`・`.../auth/userinfo.email`・`.../auth/userinfo.profile` の3つだけ（すべて非機密。審査は要らない）
+    - OAuth クライアント `hodomap-web`（ウェブ アプリケーション）：JavaScript生成元は `https://hodomap.com` と `http://localhost:5173`、リダイレクトURIは `https://elizhyczfsdhjcurlovj.supabase.co/auth/v1/callback`（Supabaseの画面のCallback URLと同じ）
+    - Supabase → Authentication → Sign In / Providers → Google をオンにし、クライアントIDとシークレットを入れた。ノンスチェックのスキップ・メールアドレスなしの許可はオフのまま
+    - シークレットはGoogleが作ったときに1回しか見せない。なくしたら、クライアントの画面で新しいシークレットを作ってSupabaseに入れ直す
+  - **残り**（この順番で）
+    1. Google Auth Platform → 対象 → テストユーザーに自分のGoogleアカウントを足す（テスト中は、ここにいる人しかGoogleでログインできない）
+    2. 手元で確かめる：`.env.local` に `VITE_GOOGLE_LOGIN=on`（12/17に足し済み）→ `npm run dev` → http://localhost:5173/login で「Googleで続ける」→ マップ一覧に戻るか
+    3. Cloudflare のビルド変数に `VITE_GOOGLE_LOGIN=on` を足して公開し直す
+    4. 一般公開の前に、Google Auth Platform → 対象 →「アプリを公開」（本番にする）。しないと、テストユーザー以外はGoogleでログインできない
+    5. 公開前に見直す：サポートメール（Googleのログイン画面でアプリ名を押すと見える）。今は個人のGmail。Googleグループなどに変えられる
+  - うまくいかないとき：`redirect_uri_mismatch` → Google側のリダイレクトURIとSupabaseのCallback URLが1文字でも違う。`access_blocked`／「アクセスをブロック」→ テストユーザーに入っていない。どちらも、Googleの設定が行き渡るまで5分〜数時間かかることがある
 - **メールをResendに切り替える**：済み（2026-12-13）。問い合わせ用の hello@hodomap.com も済み（2026-12-14、`docs/email-setup.md` のB）
 - **独自ドメイン**：済み（2026-12-11）。Workers の **ドメイン** タブ →「ドメインを追加」で hodomap.com を付けた
 - **ロボットよけ**：順番が大事。①CloudflareでTurnstileの鍵を作る → ②`VITE_TURNSTILE_SITE_KEY` をビルド変数に足して公開し直す → ③**最後に**SupabaseのAuthentication → Attack Protection でCaptchaをオンにして秘密の鍵を入れる。③を先にすると、鍵のない画面からログインできなくなる
