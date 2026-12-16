@@ -15,3 +15,9 @@
 | PWA（Android・PC） | `public/icon-192.png`・`public/icon-512.png`・`public/icon-512-maskable.png` |
 
 このフォルダのSVGは元データ（マーク黒・白、小さいサイズ用、黒地・白地のアイコン）。使い分けは `README.txt`。
+
+## SNS用の画像（docs/brand/sns）
+
+| 使う場所 | ファイル |
+| --- | --- |
+| X（@hodomap_app）のヘッダー | `sns/hodomap_x_header.png`（1500×500・白地・マーク＋「ほどマップ／hodomap」、Zen Maru Gothic Bold。2026-12-16に13-2で作り直し） |
