@@ -93,4 +93,5 @@
 - **メールをResendに切り替える**：済み（2026-12-13）。問い合わせ用の hello@hodomap.com も済み（2026-12-14、`docs/email-setup.md` のB）
 - **独自ドメイン**：済み（2026-12-11）。Workers の **ドメイン** タブ →「ドメインを追加」で hodomap.com を付けた
 - **ロボットよけ**：順番が大事。①CloudflareでTurnstileの鍵を作る → ②`VITE_TURNSTILE_SITE_KEY` をビルド変数に足して公開し直す → ③**最後に**SupabaseのAuthentication → Attack Protection でCaptchaをオンにして秘密の鍵を入れる。③を先にすると、鍵のない画面からログインできなくなる
+  - **2026-12-16 に完了**：ウィジェット「hodomap」（ホスト名 hodomap.com・localhost、Managed、Pre-clearanceなし）。サイトキーはビルド変数と .env.local に、秘密の鍵はSupabaseのAttack Protectionに。ログインと再設定メールの送信を確認済み。Turnstileの画面の「Spin でセットアップ／Spin で修正」は使わない（確認の後半はSupabaseがやるため。押すとウィジェットが増える）
 - **バックアップ**：`docs/backup/README.md` の手順
