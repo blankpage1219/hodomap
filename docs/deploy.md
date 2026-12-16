@@ -2,7 +2,9 @@
 
 ほどマップは Cloudflare **Workers**（Static Assets）で公開している。
 今の公開URL：**https://hodomap.com**（2026-12-11 に Cloudflare で購入・Workers に接続。1年 $11.17、自動更新）
-前のURL https://hodomap.blankpage1219.workers.dev は 2026-12-15 に止めた（Workers の Settings → Domains & Routes で「本番 Worker URL」をオフ。Supabase の Redirect URLs からも削除）。
+前のURL https://hodomap.blankpage1219.workers.dev は止めてある。2026-12-15 に Supabase の Redirect URLs から削除。Workers の Settings → Domains & Routes の「本番 Worker URL」は、12/15 にオフにしたつもりがオンのままだったので、**2026-12-16 にオフ**にし直した（同じ日に「プレビューURL」もオフ）。workers.dev を開くとサーバーは404を返す。ただし、前に開いたことのあるブラウザでは、端末に保存されたアプリ（Service Worker）が出ることがある。マップの中身は端末に置いていないので、気になるならそのブラウザで workers.dev のサイトデータを消せばよい。
+
+**設定を変えたら、ページを読み込み直して、変えた値が残っているかを確かめる**（12/15の取りこぼしの教訓）。
 
 > はじめは Cloudflare Pages の予定だったが、2026-12 時点の Cloudflare は新しいサイトに Workers を勧めていて、
 > 管理画面の「Create app」からは Workers の設定画面になる。画面だけのアプリなら Workers でも同じように公開できるので、Workers にした。
