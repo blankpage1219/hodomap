@@ -89,7 +89,7 @@
 
 ## あとでやること
 
-- **Googleログイン**：Google Cloud で OAuth のクライアントを作り、Supabase の Authentication → Providers → Google に入れる
+- **Googleログイン**：Google Cloud で OAuth のクライアントを作り、Supabase の Authentication → Providers → Google に入れる。**そのあとで**ビルド変数に `VITE_GOOGLE_LOGIN=on` を足して公開し直すと、ログイン画面に「Googleで続ける」が出る（2026-12-16から。Supabase側がオフのままボタンを出すと、押した人が英語のエラー画面に飛ぶため）
 - **メールをResendに切り替える**：済み（2026-12-13）。問い合わせ用の hello@hodomap.com も済み（2026-12-14、`docs/email-setup.md` のB）
 - **独自ドメイン**：済み（2026-12-11）。Workers の **ドメイン** タブ →「ドメインを追加」で hodomap.com を付けた
 - **ロボットよけ**：順番が大事。①CloudflareでTurnstileの鍵を作る → ②`VITE_TURNSTILE_SITE_KEY` をビルド変数に足して公開し直す → ③**最後に**SupabaseのAuthentication → Attack Protection でCaptchaをオンにして秘密の鍵を入れる。③を先にすると、鍵のない画面からログインできなくなる

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { authErrorMessage, checkNewPassword, looksLikeEmail } from './authModel'
+import { authErrorMessage, checkNewPassword, googleLoginEnabled, looksLikeEmail } from './authModel'
 
 const EMAIL = 'hodo.user@example.com'
 
@@ -52,5 +52,18 @@ describe('authErrorMessage', () => {
   it('知らない種類やcodeなしは fallback', () => {
     expect(authErrorMessage('something_new', 'うまくいきませんでした')).toBe('うまくいきませんでした')
     expect(authErrorMessage(undefined, 'うまくいきませんでした')).toBe('うまくいきませんでした')
+  })
+})
+
+describe('googleLoginEnabled（「Googleで続ける」を出すか）', () => {
+  it('変数がない・空・on以外なら出さない', () => {
+    expect(googleLoginEnabled({})).toBe(false)
+    expect(googleLoginEnabled({ VITE_GOOGLE_LOGIN: '' })).toBe(false)
+    expect(googleLoginEnabled({ VITE_GOOGLE_LOGIN: 'off' })).toBe(false)
+    expect(googleLoginEnabled({ VITE_GOOGLE_LOGIN: 'true' })).toBe(false)
+  })
+  it('on なら出す（前後の空白・大文字は気にしない）', () => {
+    expect(googleLoginEnabled({ VITE_GOOGLE_LOGIN: 'on' })).toBe(true)
+    expect(googleLoginEnabled({ VITE_GOOGLE_LOGIN: ' ON ' })).toBe(true)
   })
 })

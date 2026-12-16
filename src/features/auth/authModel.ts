@@ -90,3 +90,13 @@ export const authErrorMessage = (code: string | undefined, fallback: string): st
       return fallback
   }
 }
+
+/**
+ * 「Googleで続ける」を出すか（2026-12-16）。
+ * SupabaseでGoogleのログインをオンにする前にボタンを出すと、押した人がSupabaseの英語のエラー画面に飛ばされる。
+ * そこで、ビルド変数 VITE_GOOGLE_LOGIN が "on" のときだけ出す（Googleの設定が済んだら足して公開し直す）
+ */
+export const googleLoginEnabled = (env: Record<string, unknown> = import.meta.env): boolean => {
+  const v = env.VITE_GOOGLE_LOGIN
+  return typeof v === 'string' && v.trim().toLowerCase() === 'on'
+}

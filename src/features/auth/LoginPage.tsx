@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { failureCode, resendConfirmation, signInWithGoogle, signInWithPassword, signUp } from './authApi'
-import { authErrorMessage, checkNewPassword, looksLikeEmail } from './authModel'
+import { authErrorMessage, checkNewPassword, googleLoginEnabled, looksLikeEmail } from './authModel'
 import { Captcha } from './Captcha'
 import { captchaProblem, captchaSiteKey } from './captchaModel'
 import { NEW_PASSWORD_HINT, PasswordInput } from './PasswordInput'
@@ -12,6 +12,7 @@ import styles from './Auth.module.css'
 type Mode = 'login' | 'signup'
 
 const CAPTCHA_KEY = captchaSiteKey()
+const GOOGLE = googleLoginEnabled()
 
 export const LoginPage = ({ mode }: { mode: Mode }) => {
   const isSignup = mode === 'signup'
@@ -140,11 +141,15 @@ export const LoginPage = ({ mode }: { mode: Mode }) => {
       <div className={styles.box}>
         <h1>{isSignup ? '新しく登録' : 'ログイン'}</h1>
 
-        <button type="button" className={styles.wide} onClick={() => void google()}>
-          Googleで続ける
-        </button>
+        {GOOGLE && (
+          <>
+            <button type="button" className={styles.wide} onClick={() => void google()}>
+              Googleで続ける
+            </button>
 
-        <p className={styles.divider}>またはメールアドレスで</p>
+            <p className={styles.divider}>またはメールアドレスで</p>
+          </>
+        )}
 
         <form className={styles.form} onSubmit={submit} noValidate>
           <div className={styles.field}>
