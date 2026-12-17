@@ -43,7 +43,8 @@ export const toFlow = (
         id: `${n.parentId}->${n.id}`,
         source: n.parentId!,
         target: n.id,
-        type: layout === 'radial' ? 'straight' : 'default',
+        // ツリーは向き合う側から出し入れする曲線（SideEdge・2026-12-17）
+        type: layout === 'radial' ? 'straight' : 'side',
       })),
   }
 }

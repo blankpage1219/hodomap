@@ -3,7 +3,7 @@
 // 操作はまずここを変えて、すぐ表示に反映する。保存は後ろでSaveQueueが1本ずつ送る（待たせない）
 import { nodeLimitMessage } from '../limits'
 import { create } from 'zustand'
-import { loadMap } from './editorApi'
+import { loadMap, saveMapTitle } from './editorApi'
 import type { EditorNode, MapType } from './model'
 import { supabaseTransport } from './nodeTransport'
 import { applySnapshot, entryFrom, History, mergeEntries, type HistoryEntry, type Snapshot } from './history'
@@ -30,6 +30,8 @@ type EditorState = {
   status: EditorStatus
   mapId: string | null
   type: MapType | null
+  /** マップの名前（付けていなければ null） */
+  title: string | null
   nodes: EditorNode[]
   selectedId: string | null
   editingId: string | null
@@ -52,6 +54,8 @@ type EditorState = {
   /** 編集を終える。新しく足したノードが空のまま終わったら、そのノードは消す */
   finishEdit: (id: string, text: string | null) => void
   addChild: (parentId: string) => void
+  /** マップの名前を書き換える（真ん中のことばとは別。元に戻すには入らない） */
+  renameMap: (title: string) => Promise<void>
   addSiblingBelow: (id: string) => void
   remove: (id: string) => void
   /** ドラッグで枝ごと動かす。from＝始めた位置、to＝離した位置 */
@@ -124,6 +128,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
     status: 'idle',
     mapId: null,
     type: null,
+    title: null,
     nodes: [],
     selectedId: null,
     editingId: null,
@@ -146,11 +151,11 @@ export const useEditorStore = create<EditorState>((set, get) => {
         },
       })
       resetSession()
-      set({ status: 'loading', mapId, type: null, nodes: [], selectedId: null, editingId: null, saveStatus: { kind: 'idle' }, canUndo: false, canRedo: false, connectingId: null, notice: null })
+      set({ status: 'loading', mapId, type: null, title: null, nodes: [], selectedId: null, editingId: null, saveStatus: { kind: 'idle' }, canUndo: false, canRedo: false, connectingId: null, notice: null })
       try {
         const result = await loadMap(mapId)
         if (get().mapId !== mapId) return // 読み込み中に別のマップへ移った
-        if (result.kind === 'ok') set({ status: 'ready', type: result.type, nodes: result.nodes })
+        if (result.kind === 'ok') set({ status: 'ready', type: result.type, title: result.title, nodes: result.nodes })
         else set({ status: result.kind })
       } catch {
         if (get().mapId === mapId) set({ status: 'error' })
@@ -163,7 +168,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
       // 画面を離れても、保存待ちは最後まで送り切る
       if (q) void q.flush().finally(() => q.dispose())
       resetSession()
-      set({ status: 'idle', mapId: null, type: null, nodes: [], selectedId: null, editingId: null, saveStatus: { kind: 'idle' }, canUndo: false, canRedo: false, connectingId: null, notice: null })
+      set({ status: 'idle', mapId: null, type: null, title: null, nodes: [], selectedId: null, editingId: null, saveStatus: { kind: 'idle' }, canUndo: false, canRedo: false, connectingId: null, notice: null })
     },
 
     flush: () => queue?.flush() ?? Promise.resolve(),
@@ -198,6 +203,20 @@ export const useEditorStore = create<EditorState>((set, get) => {
       }
       if (r) apply(r, { editingId: null })
       else set({ editingId: null })
+    },
+
+    renameMap: async (title) => {
+      const { mapId, title: before } = get()
+      if (!mapId) return
+      // 先に画面へ出し、保存に失敗したら元に戻す
+      const shown = title.replace(/\s+/g, ' ').trim()
+      set({ title: shown === '' ? null : shown })
+      try {
+        const saved = await saveMapTitle(mapId, title)
+        if (get().mapId === mapId) set({ title: saved })
+      } catch {
+        if (get().mapId === mapId) set({ title: before, notice: '名前を保存できませんでした。通信を確かめてください' })
+      }
     },
 
     addChild: (parentId) => {

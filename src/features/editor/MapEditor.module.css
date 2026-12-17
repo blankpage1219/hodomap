@@ -29,6 +29,42 @@
   white-space: nowrap;
 }
 
+/* マップの名前。押すとその場で直せる（2026-12-17） */
+.titleButton {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.titleButton:hover {
+  background: var(--color-surface);
+}
+
+.titleInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
 .message {
   padding: var(--space-5) var(--space-3);
   text-align: center;
@@ -181,7 +217,7 @@
   font: inherit;
   line-height: inherit;
   text-align: center;
-  overflow: hidden;
+  overflow: hidden; /* 高さは打った文字に合わせてのばす（MindNode.tsx・2026-12-17） */
 }
 
 /* 画面下のツールバー */
@@ -231,19 +267,26 @@
     display: none;
   }
 
+  .toolbar {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+
+  /* 横にずらさなくても全部見えるようにする（2026-12-17 諒さん）。
+     ふつうのスマホの幅なら1段に入る。とても狭い画面では、ずらす代わりに2段に折り返す */
   .toolbarButtons {
     flex: 1;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--space-1);
-    overflow-x: auto; /* ボタンが増えたので、入りきらないときは横にずらせる */
   }
 
   .toolbarButtons button {
-    flex: 1 0 auto;
-    min-width: 44px;
+    flex: 1 1 auto;
+    min-width: 40px;
     min-height: 44px; /* 指で押しやすい大きさ */
     padding: 0 var(--space-1);
-    font-size: var(--font-size-m);
+    font-size: var(--font-size-s);
   }
 
   .longLabel {

@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { useEditorStore } from './editorStore'
 import type { MindFlowNode } from './flowAdapter'
@@ -59,6 +59,15 @@ const NodeTextEditor = ({ id, initial, hint }: { id: string; initial: string; hi
     return () => cancelAnimationFrame(frame)
   }, [])
 
+  // 打った文字に合わせて、欄の高さをのばす（2026-12-17 諒さん：折り返した文字が欄の外に押し出されて、
+  // 消えたように見えていた）。高さを一度「なりゆき」に戻してから、中身の高さに合わせる
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [text])
+
   const finish = (value: string | null) => {
     if (done.current) return
     done.current = true
@@ -87,7 +96,7 @@ const NodeTextEditor = ({ id, initial, hint }: { id: string; initial: string; hi
       ref={ref}
       className={`${styles.editor} nodrag nowheel nopan`}
       value={text}
-      rows={Math.max(1, text.split('\n').length)}
+      rows={1}
       maxLength={MAX_CONTENT}
       placeholder={hint}
       aria-label="ことば"

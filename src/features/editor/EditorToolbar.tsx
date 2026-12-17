@@ -4,7 +4,10 @@ import styles from './MapEditor.module.css'
 
 /**
  * 画面下のツールバー。
- * スマホ：選んだノードに対する「＋ひろげる・＋下・削除・線を切る・つなぎ直す」（片手で親指が届く位置）
+ * スマホ：選んだノードに対する「＋増やす・削除・線を切る・つなぎ直す」（片手で親指が届く位置）
+ * 2026-12-17（諒さん）：「＋下」（同じつなぐ先にもう1つ）はボタンから外した。足す操作は「＋増やす」（選んだことばの先に足す）1つにする。
+ *   同じ並びに足したいときは、つなぐ先を選んで＋増やす。PCのEnter（下に追加）はそのまま残す。
+ *   ボタンが減ったので、スマホで横にずらさなくても全部見える
  * PC：キー操作の案内と、同じボタン（キーを知らなくても使えるように）
  */
 export const EditorToolbar = ({ positionOf }: { positionOf: (id: string) => Point | undefined }) => {
@@ -15,7 +18,7 @@ export const EditorToolbar = ({ positionOf }: { positionOf: (id: string) => Poin
   const canUndo = useEditorStore((s) => s.canUndo)
   const canRedo = useEditorStore((s) => s.canRedo)
   const connecting = useEditorStore((s) => s.connectingId !== null)
-  const { addChild, addSiblingBelow, remove, resetLayout, undo, redo, detach, startConnect } = useEditorStore.getState()
+  const { addChild, remove, resetLayout, undo, redo, detach, startConnect } = useEditorStore.getState()
   const disabled = !selected || editing || connecting
   // 線を切れるのは、親がいるノードだけ（真ん中・浮いたノードは切る線がない）
   const canDetach = !!selected && !selected.isRoot && selected.parentId !== null
@@ -23,19 +26,11 @@ export const EditorToolbar = ({ positionOf }: { positionOf: (id: string) => Poin
   return (
     <div className={styles.toolbar}>
       <p className={styles.keyHint}>
-        クリックで選ぶ／ダブルクリックで編集／ドラッグで枝ごと移動／空白をダブルクリックで、はなれたことば　Tab：ひろげる　Enter：下に追加　Delete：削除　⌘Z：元に戻す
+        クリックで選ぶ／ダブルクリックで編集／ドラッグで枝ごと移動／空白をダブルクリックで、はなれたことば　Tab：増やす　Enter：下に追加　Delete：削除　⌘Z：元に戻す
       </p>
       <div className={styles.toolbarButtons}>
         <button type="button" className="secondary" disabled={disabled} onClick={() => selected && addChild(selected.id)}>
-          ＋ひろげる
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          disabled={disabled}
-          onClick={() => selected && addSiblingBelow(selected.id)}
-        >
-          ＋下
+          ＋増やす
         </button>
         <button
           type="button"

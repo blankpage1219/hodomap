@@ -58,6 +58,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           id: string
+          title: string | null
           type: string
           updated_at: string
           user_id: string
@@ -67,6 +68,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           id?: string
+          title?: string | null
           type: string
           updated_at?: string
           user_id?: string
@@ -75,6 +77,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           id?: string
+          title?: string | null
           type?: string
           updated_at?: string
           user_id?: string
@@ -173,6 +176,7 @@ export type Database = {
           deleted_at: string | null
           id: string | null
           root_content: string | null
+          title: string | null
           type: string | null
           updated_at: string | null
         }

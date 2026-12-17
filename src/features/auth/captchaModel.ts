@@ -14,3 +14,12 @@ export const captchaSiteKey = (env: Record<string, unknown> = import.meta.env): 
  */
 export const captchaProblem = (enabled: boolean, token: string | null): string | null =>
   enabled && !token ? '確認をしています。数秒待ってから、もう一度押してください' : null
+
+/**
+ * ロボットよけの確認に失敗したときの文（2026-12-17）。番号はCloudflareの失敗の番号（load は読み込めなかったとき）。
+ * 番号を出すのは、問い合わせのときに原因を調べられるようにするため
+ */
+export const captchaFailureMessage = (code: string): string =>
+  code === 'load'
+    ? 'ロボットよけの確認を読み込めませんでした。通信を確かめてください。広告ブロックを使っていれば、止めてみてください。'
+    : `ロボットよけの確認がうまくいっていません（番号 ${code}）。`

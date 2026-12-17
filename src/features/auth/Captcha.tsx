@@ -1,12 +1,19 @@
 // ロボットよけ（Cloudflare Turnstile）の部品（2026-12-08）
 // 「見えない確認」：ふつうは何も出ず、怪しいときだけチェックボックスが出る（appearance: interaction-only）
 // 確認が終わると onToken に合言葉（トークン）を渡す。合言葉は1回しか使えないので、送ったあとは resetKey を変えて取り直す
-import { useEffect, useRef } from 'react'
+// 2026-12-17：確認に失敗したまま止まっていた（諒さんのスマホで「確認をしています」が出続けた）。
+//   読み込めなかったときは3秒後に2回まで読み直す。確認の失敗はTurnstileが自分でやり直す（retry: auto）。
+//   それでも通らないあいだは、失敗の番号と「もう一度確認する」ボタンを出す（番号で原因を調べられるように）
+import { useEffect, useRef, useState } from 'react'
+import { captchaFailureMessage } from './captchaModel'
 
 type TurnstileApi = {
   render: (el: HTMLElement, options: Record<string, unknown>) => string
   remove: (id: string) => void
 }
+
+const RELOAD_DELAY_MS = 3000
+const MAX_RELOADS = 2
 declare global {
   interface Window {
     turnstile?: TurnstileApi
@@ -47,10 +54,16 @@ export const Captcha = ({ siteKey, onToken, resetKey }: Props) => {
   useEffect(() => {
     tokenRef.current = onToken
   })
+  // 失敗の番号（読み込めなかったときは load）。通ったら消す
+  const [failure, setFailure] = useState<string | null>(null)
+  // 数字を変えると、部品を作り直して確認をやり直す（自動の読み直しと「もう一度確認する」）
+  const [attempt, setAttempt] = useState(0)
+  const reloads = useRef(0)
 
   useEffect(() => {
     let id: string | null = null
     let alive = true
+    let timer: number | undefined
     tokenRef.current(null)
     loadTurnstile()
       .then((api) => {
@@ -59,19 +72,54 @@ export const Captcha = ({ siteKey, onToken, resetKey }: Props) => {
           sitekey: siteKey,
           appearance: 'interaction-only',
           language: 'ja',
-          callback: (token: string) => tokenRef.current(token),
+          retry: 'auto',
+          callback: (token: string) => {
+            setFailure(null)
+            tokenRef.current(token)
+          },
           'expired-callback': () => tokenRef.current(null),
-          'error-callback': () => tokenRef.current(null),
+          'error-callback': (code: string) => {
+            tokenRef.current(null)
+            setFailure(String(code || 'error'))
+            return true // こちらで扱ったことをTurnstileに伝える（やり直しはTurnstileに任せる）
+          },
         })
       })
       .catch(() => {
-        // 読み込めなくても画面は止めない。送るときに「確認をしています」と出る
+        if (!alive) return
+        setFailure('load')
+        // 通信が切れていたときは、少し待って読み直す
+        if (reloads.current < MAX_RELOADS) {
+          reloads.current += 1
+          timer = window.setTimeout(() => setAttempt((a) => a + 1), RELOAD_DELAY_MS)
+        }
       })
     return () => {
       alive = false
+      if (timer) window.clearTimeout(timer)
       if (id && window.turnstile) window.turnstile.remove(id)
     }
-  }, [siteKey, resetKey])
+  }, [siteKey, resetKey, attempt])
 
-  return <div ref={box} />
+  return (
+    <div>
+      <div ref={box} />
+      {failure && (
+        <p className="sub" role="status">
+          {captchaFailureMessage(failure)}{' '}
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              reloads.current = 0
+              setFailure(null)
+              setAttempt((a) => a + 1)
+            }}
+          >
+            もう一度確認する
+          </button>
+        </p>
+      )}
+    </div>
+  )
 }

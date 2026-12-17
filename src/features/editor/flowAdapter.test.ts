@@ -20,7 +20,7 @@ describe('toFlow', () => {
 
   it('放射型は線をまっすぐ、ツリーは曲線にする', () => {
     expect(toFlow('radial', sample).edges[0].type).toBe('straight')
-    expect(toFlow('why_tree', sample).edges[0].type).toBe('default')
+    expect(toFlow('why_tree', sample).edges[0].type).toBe('side')
   })
 
   it('循環しているデータでも止まらず、線を引かない', () => {

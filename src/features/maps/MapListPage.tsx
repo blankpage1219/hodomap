@@ -20,7 +20,7 @@ import {
   type ViewMode,
 } from './listModel'
 import { createMap, fetchMapList } from './mapsApi'
-import { MapItemMenu } from './MapItemMenu'
+import { MapTrashButton } from './MapTrashButton'
 import { TagSideList } from './TagSideList'
 import { moveToTrash, restoreFromTrash } from '../trash/trashApi'
 import { fetchTags } from '../tags/tagsApi'
@@ -303,11 +303,11 @@ export const MapListPage = () => {
                     ))}
                   </select>
                   <select
-                    aria-label="型で絞り込み"
+                    aria-label="形で絞り込み"
                     value={params.type ?? ''}
                     onChange={(e) => changeParams({ type: (e.target.value || null) as MapType | null })}
                   >
-                    <option value="">すべての型</option>
+                    <option value="">すべての形</option>
                     {MAP_TYPES.map((type) => (
                       <option key={type} value={type}>
                         {MAP_TYPE_LABEL[type]}
@@ -348,7 +348,7 @@ export const MapListPage = () => {
 
               {items.length === 0 ? (
                 <p className="sub">
-                  {params.tag ? `タグ「${params.tag}」の付いたマップはありません` : 'この型のマップはありません'}
+                  {params.tag ? `タグ「${params.tag}」の付いたマップはありません` : 'この形のマップはありません'}
                 </p>
               ) : (
                 <ul className={view === 'card' ? styles.cards : styles.list}>
@@ -365,7 +365,7 @@ export const MapListPage = () => {
                         }}
                         onDragEnd={endDrag}
                       >
-                        <span className={styles.title}>{displayTitle(m.rootContent)}</span>
+                        <span className={styles.title}>{displayTitle(m.rootContent, m.title)}</span>
                         <span className={styles.meta}>
                           <span>{MAP_TYPE_LABEL[m.type]}</span>
                           {m.tags.map((t) => (
@@ -376,7 +376,7 @@ export const MapListPage = () => {
                           <span className={styles.date}>{formatListDate(m.updatedAt)}</span>
                         </span>
                       </Link>
-                      <MapItemMenu title={displayTitle(m.rootContent)} onTrash={() => void trashMap(m.id)} />
+                      <MapTrashButton title={displayTitle(m.rootContent, m.title)} onTrash={() => void trashMap(m.id)} />
                     </li>
                   ))}
                 </ul>
@@ -394,7 +394,7 @@ export const MapListPage = () => {
         <div className={styles.toast} role="status">
           {toast.kind === 'trashed' ? (
             <>
-              <span className={styles.toastText}>「{displayTitle(toast.item.rootContent)}」をゴミ箱へ入れました</span>
+              <span className={styles.toastText}>「{displayTitle(toast.item.rootContent, toast.item.title)}」をゴミ箱へ入れました</span>
               <button type="button" className={styles.toastAction} onClick={() => void undoTrash(toast.item)}>
                 元に戻す
               </button>

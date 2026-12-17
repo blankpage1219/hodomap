@@ -5,6 +5,7 @@ import type { MapTags } from '../tags/useMapTags'
 import { saveShowGuide } from '../settings/settingsApi'
 import { moveToTrash } from '../trash/trashApi'
 import { useEditorStore } from './editorStore'
+import { displayTitle } from '../maps/listModel'
 import { exportMarkdown, markdownFileName } from './markdown'
 import styles from './MapEditor.module.css'
 
@@ -34,9 +35,9 @@ export const EditorMenu = ({
 
   /** 今の画面の内容から、Markdownを作る（基本設計書 7章。主な使い道はAIに貼って相談する） */
   const buildMarkdown = () => {
-    const { type, nodes } = useEditorStore.getState()
+    const { type, nodes, title } = useEditorStore.getState()
     if (!type) return null
-    return exportMarkdown(type, tags.attached.map((t) => t.name), nodes)
+    return exportMarkdown(type, tags.attached.map((t) => t.name), nodes, title)
   }
 
   const copyMarkdown = async () => {
@@ -54,11 +55,13 @@ export const EditorMenu = ({
   const saveMarkdown = () => {
     const md = buildMarkdown()
     if (md === null) return
-    const root = useEditorStore.getState().nodes.find((n) => n.isRoot)
+    const { nodes, title } = useEditorStore.getState()
+    const root = nodes.find((n) => n.isRoot)
     const url = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = markdownFileName(root?.content ?? '')
+    // ファイル名は画面に出ている名前と同じにする（名前を付けていなければ真ん中の1行目）
+    a.download = markdownFileName(displayTitle(root?.content ?? '', title))
     a.click()
     // ダウンロードが始まってから片づける
     setTimeout(() => URL.revokeObjectURL(url), 1000)

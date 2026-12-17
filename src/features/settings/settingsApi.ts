@@ -3,12 +3,31 @@ import { db } from '../../lib/supabase'
 
 /**
  * アカウントを削除する。画面からは直接消せないので、Edge Function（delete-account）に頼む。
- * 誰を消すかはログイン中の証明（トークン）からEdge Functionが決める。画面からidは渡さない
+ * 誰を消すかはログイン中の証明（トークン）からEdge Functionが決める。画面からidは渡さない。
+ * パスワードがある人は、本人の確かめ直しのためにパスワードを一緒に送る（2026-12-17）。
+ * 断られたときは、Edge Functionが返す理由（password_required・wrong_password など）を投げる
  */
-export const deleteAccount = async (): Promise<void> => {
-  const { data, error } = await db().functions.invoke<{ ok: boolean }>('delete-account', { method: 'POST' })
-  if (error) throw error
-  if (!data?.ok) throw new Error('delete-account failed')
+export const deleteAccount = async (password: string | null): Promise<void> => {
+  const { data, error } = await db().functions.invoke<{ ok: boolean }>('delete-account', {
+    method: 'POST',
+    body: password ? { password } : {},
+  })
+  if (error) throw new Error(await deleteFailureCode(error))
+  if (!data?.ok) throw new Error('delete_failed')
+}
+
+/** Edge Functionの断りの理由を取り出す（取れなければ delete_failed） */
+const deleteFailureCode = async (error: unknown): Promise<string> => {
+  const context = (error as { context?: unknown }).context
+  if (context instanceof Response) {
+    try {
+      const body = (await context.json()) as { error?: unknown }
+      if (typeof body.error === 'string') return body.error
+    } catch {
+      // 中身がJSONでなければ、下の決まった理由にする
+    }
+  }
+  return 'delete_failed'
 }
 
 /** ログアウト。アカウント削除のあとは、サーバー側のログイン情報がもうないので、この端末の分だけ消す */

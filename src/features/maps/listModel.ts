@@ -20,6 +20,8 @@ export type MapListItem = {
   type: MapType
   /** 真ん中のノードの文字（空のこともある） */
   rootContent: string
+  /** マップの名前（2026-12-17）。付けていなければ null で、真ん中の1行目を名前として出す */
+  title: string | null
   createdAt: string
   updatedAt: string
   tags: string[]
@@ -64,8 +66,13 @@ export const takeNewMapRequest = (sp: URLSearchParams): URLSearchParams | null =
 
 export const UNTITLED = '無題のマップ'
 
-/** 一覧に出す名前：真ん中のノードの1行目。空なら「無題のマップ」 */
-export const displayTitle = (rootContent: string): string => {
+/**
+ * 出す名前：名前を付けていればその名前（2026-12-17 真ん中のことばと分けた）。
+ * 付けていなければ真ん中のノードの1行目。どちらも空なら「無題のマップ」
+ */
+export const displayTitle = (rootContent: string, title: string | null = null): string => {
+  const named = title?.trim() ?? ''
+  if (named !== '') return named
   const firstLine = rootContent.trim().split('\n')[0]?.trim() ?? ''
   return firstLine === '' ? UNTITLED : firstLine
 }
@@ -83,8 +90,8 @@ export const arrangeList = (items: readonly MapListItem[], params: ListParams): 
     case 'title': {
       // 無題は最後。同じ名前なら新しい方を先に
       return filtered.sort((a, b) => {
-        const ta = displayTitle(a.rootContent)
-        const tb = displayTitle(b.rootContent)
+        const ta = displayTitle(a.rootContent, a.title)
+        const tb = displayTitle(b.rootContent, b.title)
         const ua = ta === UNTITLED
         const ub = tb === UNTITLED
         if (ua !== ub) return ua ? 1 : -1

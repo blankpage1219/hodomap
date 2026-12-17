@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canDeleteAccount, loginMethodLabel, showGuideOf } from './settingsModel'
+import { canDeleteAccount, deleteErrorMessage, loginMethodLabel, needsPasswordToDelete, showGuideOf } from './settingsModel'
 
 describe('canDeleteAccount', () => {
   it('「削除」と入れたときだけ押せる', () => {
@@ -30,5 +30,24 @@ describe('showGuideOf', () => {
   it('オフにした人だけ出さない', () => {
     expect(showGuideOf({ show_guide: false })).toBe(false)
     expect(showGuideOf({ show_guide: true })).toBe(true)
+  })
+})
+
+describe('needsPasswordToDelete', () => {
+  it('メールアドレスとパスワードの人だけ', () => {
+    expect(needsPasswordToDelete(['email'])).toBe(true)
+    expect(needsPasswordToDelete(['google', 'email'])).toBe(true)
+    expect(needsPasswordToDelete(['google'])).toBe(false)
+    expect(needsPasswordToDelete(undefined)).toBe(false)
+  })
+})
+
+describe('deleteErrorMessage', () => {
+  it('理由ごとの文言', () => {
+    expect(deleteErrorMessage('wrong_password')).toBe('パスワードが違います')
+    expect(deleteErrorMessage('too_many_attempts')).toContain('15分')
+    expect(deleteErrorMessage('reauth_required')).toContain('ログインし直して')
+    expect(deleteErrorMessage('delete_failed')).toContain('時間をおいて')
+    expect(deleteErrorMessage('なにか')).toContain('時間をおいて')
   })
 })

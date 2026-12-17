@@ -8,6 +8,8 @@ export type TrashItem = {
   id: string
   type: MapType
   rootContent: string
+  /** マップの名前（付けていなければ null） */
+  title: string | null
   deletedAt: string
 }
 

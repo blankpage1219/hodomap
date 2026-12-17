@@ -3,6 +3,13 @@ import { exportMarkdown, markdownFileName } from './markdown'
 import { node, root } from './testNodes'
 
 describe('exportMarkdown', () => {
+  it('名前を付けていれば見出しは名前。真ん中のことばは1つ目の箇条書きにして残す（2026-12-17）', () => {
+    const nodes = [root('r', { content: '仕事のモヤモヤ' }), node('a', 'r', { content: '残業が多い' })]
+    expect(exportMarkdown('radial', [], nodes, '今週のふりかえり')).toBe(
+      ['# 今週のふりかえり', '型：放射型', '', '- 仕事のモヤモヤ', '    - 残業が多い', ''].join('\n'),
+    )
+  })
+
   it('詳細設計書の例どおりに書き出す', () => {
     const nodes = [
       root('r', { content: '仕事のモヤモヤ' }),

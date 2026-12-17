@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { captchaProblem, captchaSiteKey } from './captchaModel'
+import { captchaFailureMessage, captchaProblem, captchaSiteKey } from './captchaModel'
 
 describe('captchaSiteKey（ロボットよけの鍵）', () => {
   it('鍵がなければ使わない', () => {
@@ -21,5 +21,14 @@ describe('captchaProblem（送る前の点検）', () => {
   })
   it('使っていて確認がまだなら、待つように伝える', () => {
     expect(captchaProblem(true, null)).toContain('数秒待って')
+  })
+})
+
+describe('captchaFailureMessage（確認に失敗したとき）', () => {
+  it('読み込めなかったとき', () => {
+    expect(captchaFailureMessage('load')).toContain('読み込めませんでした')
+  })
+  it('Cloudflareの番号を出す', () => {
+    expect(captchaFailureMessage('110200')).toContain('番号 110200')
   })
 })

@@ -18,6 +18,7 @@ const item = (id: string, over: Partial<MapListItem> = {}): MapListItem => ({
   id,
   type: 'radial',
   rootContent: id,
+  title: null,
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
   tags: [],
@@ -60,6 +61,11 @@ describe('withListParams', () => {
 })
 
 describe('displayTitle', () => {
+  it('名前を付けていれば、真ん中の中身より名前を出す（2026-12-17）', () => {
+    expect(displayTitle('真ん中のことば', '今週のふりかえり')).toBe('今週のふりかえり')
+    expect(displayTitle('真ん中のことば', '  ')).toBe('真ん中のことば')
+    expect(displayTitle('', null)).toBe('無題のマップ')
+  })
   it('空なら無題のマップ', () => {
     expect(displayTitle('')).toBe('無題のマップ')
     expect(displayTitle('  \n ')).toBe('無題のマップ')
@@ -123,6 +129,7 @@ describe('タグ（一覧）', () => {
     id,
     type: 'radial' as const,
     rootContent: id,
+    title: null,
     createdAt: '2026-12-01T00:00:00Z',
     updatedAt: '2026-12-01T00:00:00Z',
     tags,

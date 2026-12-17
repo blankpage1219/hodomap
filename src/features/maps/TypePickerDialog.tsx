@@ -35,7 +35,7 @@ export const TypePickerDialog = ({ open, busy, error, onPick, onClose }: Props) 
       <h2 id="type-picker-title" className={styles.dialogTitle}>
         何をしたいですか？
       </h2>
-      <p className="sub">作ったあとで形は変えられません。</p>
+      {/* 「作ったあとで形は変えられません」は出さない（2026-12-17 諒さん：初めての人には分かりにくく、失敗できない圧になる） */}
 
       <ul className={styles.typeList}>
         {MAP_TYPE_PICK_ORDER.map((type) => (

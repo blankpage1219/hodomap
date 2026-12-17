@@ -32,8 +32,8 @@ describe('daysLeftLabel', () => {
 describe('sortTrash', () => {
   it('新しく消したものが上', () => {
     const items = [
-      { id: 'old', type: 'radial' as const, rootContent: '', deletedAt: ago(10) },
-      { id: 'new', type: 'radial' as const, rootContent: '', deletedAt: ago(1) },
+      { id: 'old', type: 'radial' as const, rootContent: '', title: null, deletedAt: ago(10) },
+      { id: 'new', type: 'radial' as const, rootContent: '', title: null, deletedAt: ago(1) },
     ]
     expect(sortTrash(items).map((i) => i.id)).toEqual(['new', 'old'])
   })

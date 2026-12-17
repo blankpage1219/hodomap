@@ -4,13 +4,13 @@ import { isMapType } from '../maps/listModel'
 import type { EditorNode, MapType } from './model'
 
 export type LoadedMap =
-  | { kind: 'ok'; mapId: string; type: MapType; nodes: EditorNode[] }
+  | { kind: 'ok'; mapId: string; type: MapType; title: string | null; nodes: EditorNode[] }
   | { kind: 'notFound' } // ない・他人のもの（RLSで0件になる）・idの形がおかしい
   | { kind: 'inTrash' }
 
 /** マップ1枚と、そのノード全部を読む */
 export const loadMap = async (mapId: string): Promise<LoadedMap> => {
-  const map = await db().from('maps').select('id, type, deleted_at').eq('id', mapId).maybeSingle()
+  const map = await db().from('maps').select('id, type, title, deleted_at').eq('id', mapId).maybeSingle()
   if (map.error) {
     // idがuuidの形でないと、DBが「形が違う」エラーを返す（22P02）。これは「見つからない」として扱う
     if (map.error.code === '22P02') return { kind: 'notFound' }
@@ -29,6 +29,7 @@ export const loadMap = async (mapId: string): Promise<LoadedMap> => {
     kind: 'ok',
     mapId,
     type: map.data.type,
+    title: map.data.title,
     nodes: nodes.data.map((r) => ({
       id: r.id,
       mapId: r.map_id,
@@ -41,3 +42,17 @@ export const loadMap = async (mapId: string): Promise<LoadedMap> => {
     })),
   }
 }
+
+/**
+ * マップの名前を保存する（2026-12-17 真ん中のことばと分けた）。空なら null（真ん中の1行目を名前として出す）。
+ * 100文字まで（DBの決まりと同じ）
+ */
+export const saveMapTitle = async (mapId: string, title: string): Promise<string | null> => {
+  const cleaned = [...title.replace(/\s+/g, ' ').trim()].slice(0, MAX_TITLE).join('')
+  const value = cleaned === '' ? null : cleaned
+  const { error } = await db().from('maps').update({ title: value }).eq('id', mapId)
+  if (error) throw error
+  return value
+}
+
+export const MAX_TITLE = 100

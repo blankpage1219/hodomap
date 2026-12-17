@@ -15,6 +15,8 @@ export const exportMarkdown = (
   type: MapType,
   tags: readonly string[],
   rawNodes: readonly EditorNode[],
+  /** マップの名前（2026-12-17）。付けていれば見出しにして、真ん中のことばは1つ目の箇条書きにする */
+  title: string | null = null,
 ): string => {
   const nodes = sanitize(rawNodes)
   const kids = childrenMap(nodes)
@@ -28,13 +30,20 @@ export const exportMarkdown = (
     }
   }
 
-  out.push(`# ${titleOf(root?.content).split(/\r?\n/)[0]}`)
+  const named = title?.trim() ?? ''
+  out.push(`# ${named !== '' ? named : titleOf(root?.content).split(/\r?\n/)[0]}`)
   out.push(tags.length > 0 ? `型：${MAP_TYPE_LABEL[type]}　タグ：${tags.join(', ')}` : `型：${MAP_TYPE_LABEL[type]}`)
 
   const body: string[] = []
   if (root) {
     const before = out.length
-    walk(root.id, 0)
+    if (named !== '') {
+      // 名前と真ん中が別のときは、真ん中のことばも中身として残す
+      out.push(item(root.content, 0))
+      walk(root.id, 1)
+    } else {
+      walk(root.id, 0)
+    }
     body.push(...out.splice(before))
   }
   if (body.length) out.push('', ...body)

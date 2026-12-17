@@ -35,7 +35,7 @@ export const TrashPage = () => {
     try {
       await restoreFromTrash(item.id)
       removeFromList(item.id)
-      setMessage(`「${displayTitle(item.rootContent)}」を一覧に戻しました`)
+      setMessage(`「${displayTitle(item.rootContent, item.title)}」を一覧に戻しました`)
     } catch {
       setMessage('戻せませんでした。通信を確かめて、もう一度試してください')
     } finally {
@@ -50,7 +50,7 @@ export const TrashPage = () => {
     try {
       await purgeMap(item.id)
       removeFromList(item.id)
-      setMessage(`「${displayTitle(item.rootContent)}」を完全に削除しました`)
+      setMessage(`「${displayTitle(item.rootContent, item.title)}」を完全に削除しました`)
     } catch {
       setMessage('削除できませんでした。通信を確かめて、もう一度試してください')
     } finally {
@@ -94,7 +94,7 @@ export const TrashPage = () => {
           {state.items.map((item) => (
             <li key={item.id} className={styles.row}>
               <div className={styles.info}>
-                <span className={styles.name}>{displayTitle(item.rootContent)}</span>
+                <span className={styles.name}>{displayTitle(item.rootContent, item.title)}</span>
                 <span className={styles.meta}>
                   {MAP_TYPE_LABEL[item.type]}・{daysLeftLabel(item.deletedAt)}
                 </span>
@@ -153,7 +153,7 @@ const ConfirmPurgeDialog = ({
       <h2 id="purge-title" className={styles.dialogTitle}>
         完全に削除しますか？
       </h2>
-      <p>「{item ? displayTitle(item.rootContent) : ''}」を完全に削除します。この操作は元に戻せません。</p>
+      <p>「{item ? displayTitle(item.rootContent, item.title) : ''}」を完全に削除します。この操作は元に戻せません。</p>
       <div className={styles.dialogActions}>
         <button type="button" className="secondary" onClick={onCancel}>
           やめる

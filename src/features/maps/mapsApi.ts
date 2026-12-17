@@ -6,7 +6,7 @@ import { isMapType, type MapListItem } from './listModel'
 /** ゴミ箱に入っていないマップを、真ん中の文字とタグ付きで読む。RLSで自分のものだけが返る */
 export const fetchMapList = async (): Promise<MapListItem[]> => {
   const [maps, links] = await Promise.all([
-    db().from('map_list').select('id, type, root_content, created_at, updated_at').is('deleted_at', null),
+    db().from('map_list').select('id, type, root_content, title, created_at, updated_at').is('deleted_at', null),
     db().from('map_tags').select('map_id, tags(name)'),
   ])
   if (maps.error) throw maps.error
@@ -29,6 +29,7 @@ export const fetchMapList = async (): Promise<MapListItem[]> => {
       id: row.id,
       type: row.type,
       rootContent: row.root_content ?? '',
+      title: row.title,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       tags: (tagsByMap.get(row.id) ?? []).sort((a, b) => a.localeCompare(b, 'ja')),

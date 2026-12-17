@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Controls, ReactFlow, ViewportPortal, type NodeChangeset, type NodeTypes, type ReactFlowInstance } from '@xyflow/react'
+import { Controls, ReactFlow, ViewportPortal, type EdgeTypes, type NodeChangeset, type NodeTypes, type ReactFlowInstance } from '@xyflow/react'
 import type { MindFlowNode } from './flowAdapter'
 import '@xyflow/react/dist/style.css'
 import { useSession } from '../auth/useSession'
@@ -14,6 +14,8 @@ import { useEditorStore } from './editorStore'
 import { toFlow } from './flowAdapter'
 import type { Point } from './layout'
 import { MindNode } from './MindNode'
+import { SideEdge } from './SideEdge'
+import { MAX_TITLE } from './editorApi'
 import { findSlot, type Slot } from './reorder'
 import { statusLabel } from './saveQueue'
 import { subtreeIds } from './tree'
@@ -21,6 +23,7 @@ import styles from './MapEditor.module.css'
 
 // React Flowに「type: 'mind'のノードはMindNodeで描く」と教える。毎回作り直さないよう外に置く
 const nodeTypes: NodeTypes = { mind: MindNode }
+const edgeTypes: EdgeTypes = { side: SideEdge }
 
 /** 指で触った操作か（スマホ・タブレット）。マウスの2回目のクリックで編集を始めると、ダブルクリックと競合するため */
 const isTouch = (e: { nativeEvent: Event }) => {
@@ -173,7 +176,9 @@ export const MapEditorPage = () => {
       })),
     }
   }, [base, selectedId, sizes, drag, editingId])
-  const title = displayTitle(nodes.find((n) => n.isRoot)?.content ?? '')
+  const rootContent = nodes.find((n) => n.isRoot)?.content ?? ''
+  const mapTitle = useEditorStore((s) => s.title)
+  const title = displayTitle(rootContent, mapTitle)
 
   return (
     <div className={styles.shell}>
@@ -181,7 +186,7 @@ export const MapEditorPage = () => {
         <Link to="/maps" className={styles.back}>
           ← 一覧
         </Link>
-        <span className={styles.title}>{status === 'ready' ? title : ''}</span>
+        {status === 'ready' ? <MapTitle title={title} mapTitle={mapTitle} fallback={displayTitle(rootContent)} /> : <span className={styles.title} />}
         <span className={saveStatus.kind === 'error' ? styles.saveError : styles.saveStatus} role="status">
           {statusLabel(saveStatus)}
         </span>
@@ -235,6 +240,7 @@ export const MapEditorPage = () => {
               nodes={flow.nodes}
               edges={flow.edges}
               nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
               onNodesChange={onNodesChange}
               nodeOrigin={[0.5, 0.5]} // 計算した位置をノードの真ん中に合わせる
               fitView
@@ -344,5 +350,62 @@ export const MapEditorPage = () => {
         </>
       )}
     </div>
+  )
+}
+
+/**
+ * 上のマップの名前。押すとその場で直せる（2026-12-17 諒さん）。
+ * 名前は真ん中のことばとは別に持つ（必ずしも一致しないため）。名前を空にすると、真ん中の1行目を名前として出す。
+ * Enterか欄の外を押すと確定、Escでやめる
+ */
+const MapTitle = ({ title, mapTitle, fallback }: { title: string; mapTitle: string | null; fallback: string }) => {
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState('')
+  const busy = useEditorStore((s) => s.editingId !== null || s.connectingId !== null)
+  const renameMap = useEditorStore((s) => s.renameMap)
+  const done = useRef(false)
+
+  const start = () => {
+    if (busy) return
+    done.current = false
+    setText(mapTitle ?? '')
+    setEditing(true)
+  }
+  const finish = (save: boolean) => {
+    if (done.current) return
+    done.current = true
+    if (save && text.trim() !== (mapTitle ?? '')) void renameMap(text)
+    setEditing(false)
+  }
+
+  if (!editing) {
+    return (
+      <button type="button" className={styles.titleButton} aria-label={`マップの名前「${title}」を直す`} onClick={start}>
+        {title}
+      </button>
+    )
+  }
+  return (
+    <input
+      className={styles.titleInput}
+      value={text}
+      autoFocus
+      maxLength={MAX_TITLE}
+      placeholder={fallback}
+      aria-label="マップの名前"
+      onChange={(e) => setText(e.target.value)}
+      onKeyDown={(e) => {
+        e.stopPropagation() // 画面全体のキー操作（Deleteで削除など）が動かないように
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          finish(true)
+        } else if (e.key === 'Escape') {
+          e.preventDefault()
+          finish(false)
+        }
+      }}
+      onBlur={() => finish(true)}
+    />
   )
 }

@@ -6,7 +6,7 @@ import { failureCode, updatePassword } from '../auth/authApi'
 import { authErrorMessage, checkNewPassword } from '../auth/authModel'
 import { NEW_PASSWORD_HINT, PasswordInput } from '../auth/PasswordInput'
 import { deleteAccount, saveShowGuide, signOut } from './settingsApi'
-import { canDeleteAccount, DELETE_WORD, loginMethodLabel, showGuideOf } from './settingsModel'
+import { canDeleteAccount, DELETE_WORD, deleteErrorMessage, loginMethodLabel, needsPasswordToDelete, showGuideOf } from './settingsModel'
 import styles from './SettingsPage.module.css'
 
 export const SettingsPage = () => {
@@ -65,6 +65,7 @@ export const SettingsPage = () => {
 
       <DeleteAccountDialog
         open={confirmOpen}
+        withPassword={needsPasswordToDelete(user?.app_metadata?.providers as string[] | undefined)}
         onClose={() => setConfirmOpen(false)}
         onDeleted={async () => {
           await signOut('local').catch(() => undefined)
@@ -219,17 +220,21 @@ const PasswordSection = ({ email }: { email: string }) => {
 }
 
 /** 「削除」と入力しないとボタンを押せない確認ダイアログ（2026-12-04決定） */
+// 2026-12-17：パスワードがある人は、パスワードも入れてもらう（本人の確かめ直し。確かめるのはEdge Function）
 const DeleteAccountDialog = ({
   open,
   onClose,
   onDeleted,
+  withPassword,
 }: {
   open: boolean
   onClose: () => void
   onDeleted: () => Promise<void>
+  withPassword: boolean
 }) => {
   const ref = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState('')
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -243,19 +248,23 @@ const DeleteAccountDialog = ({
   const close = () => {
     if (busy) return
     setText('')
+    setPassword('')
     setError(null)
     onClose()
   }
 
+  const ready = canDeleteAccount(text) && (!withPassword || password.length > 0)
+
   const submit = async () => {
-    if (!canDeleteAccount(text) || busy) return
+    if (!ready || busy) return
     setBusy(true)
     setError(null)
     try {
-      await deleteAccount()
+      await deleteAccount(withPassword ? password : null)
       await onDeleted()
-    } catch {
-      setError('削除できませんでした。時間をおいて試してください')
+    } catch (e) {
+      setError(deleteErrorMessage(e instanceof Error ? e.message : ''))
+      setPassword('')
       setBusy(false)
     }
   }
@@ -289,6 +298,9 @@ const DeleteAccountDialog = ({
           }}
         />
       </label>
+      {withPassword && (
+        <PasswordInput label="本人の確認のため、パスワード" value={password} onChange={setPassword} autoComplete="current-password" disabled={busy} />
+      )}
       {error && (
         <p className={styles.error} role="alert">
           {error}
@@ -298,7 +310,7 @@ const DeleteAccountDialog = ({
         <button type="button" className="secondary" disabled={busy} onClick={close}>
           やめる
         </button>
-        <button type="button" className={styles.dangerFilled} disabled={!canDeleteAccount(text) || busy} onClick={() => void submit()}>
+        <button type="button" className={styles.dangerFilled} disabled={!ready || busy} onClick={() => void submit()}>
           {busy ? '削除しています…' : '完全に削除する'}
         </button>
       </div>

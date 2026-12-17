@@ -7,13 +7,13 @@ import type { TrashItem } from './trashModel'
 export const fetchTrash = async (): Promise<TrashItem[]> => {
   const { data, error } = await db()
     .from('map_list')
-    .select('id, type, root_content, deleted_at')
+    .select('id, type, root_content, title, deleted_at')
     .not('deleted_at', 'is', null)
   if (error) throw error
   const items: TrashItem[] = []
   for (const row of data) {
     if (!row.id || !row.deleted_at || !isMapType(row.type)) continue
-    items.push({ id: row.id, type: row.type, rootContent: row.root_content ?? '', deletedAt: row.deleted_at })
+    items.push({ id: row.id, type: row.type, rootContent: row.root_content ?? '', title: row.title, deletedAt: row.deleted_at })
   }
   return items
 }
