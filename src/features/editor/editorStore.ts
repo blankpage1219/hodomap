@@ -1,6 +1,7 @@
 // マップ画面の状態（詳細設計書 5章「状態の持ち方」「保存の流れ」）
 // マップを開いたらノードを全部読み込み、画面側で持つ。
 // 操作はまずここを変えて、すぐ表示に反映する。保存は後ろでSaveQueueが1本ずつ送る（待たせない）
+import { nodeLimitMessage } from '../limits'
 import { create } from 'zustand'
 import { loadMap } from './editorApi'
 import type { EditorNode, MapType } from './model'
@@ -136,7 +137,12 @@ export const useEditorStore = create<EditorState>((set, get) => {
       queue?.dispose()
       queue = new SaveQueue(supabaseTransport, {
         onStatus: (s) => {
-          if (get().mapId === mapId) set({ saveStatus: s })
+          if (get().mapId !== mapId) return
+          // 上限に届いたら、どうすれば書けるかを知らせで1回だけ出す（再送のたびには出さない）
+          const prev = get().saveStatus
+          const limit = s.kind === 'error' ? nodeLimitMessage(s.message) : null
+          const already = prev.kind === 'error' && nodeLimitMessage(prev.message) !== null
+          set(limit && !already ? { saveStatus: s, notice: limit } : { saveStatus: s })
         },
       })
       resetSession()

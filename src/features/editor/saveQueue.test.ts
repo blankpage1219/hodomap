@@ -119,5 +119,6 @@ describe('SaveQueue', () => {
   it('保存済みの表示に時刻が出る', () => {
     expect(statusLabel({ kind: 'saved', at: new Date(2026, 11, 4, 21, 5) })).toBe('保存済み 21:05')
     expect(statusLabel({ kind: 'error', message: 'x' })).toBe('保存できませんでした')
+    expect(statusLabel({ kind: 'error', message: 'LIMIT_USER_NODES' })).toBe('上限のため保存できません')
   })
 })

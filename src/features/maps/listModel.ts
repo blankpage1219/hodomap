@@ -1,4 +1,5 @@
 // トップ画面（S-03）の一覧で使う、画面に依存しない処理。テストしやすいようにここへ集める
+import { nodeLimitMessage } from '../limits'
 import { MAP_TYPES, type MapType } from '../editor/model'
 
 /** 並べ替えの種類（要件定義書：更新日・作成日・真ん中の文字） */
@@ -103,7 +104,9 @@ export const formatListDate = (iso: string, now: Date = new Date()): string => {
 /** マップを作れなかったときの文言（DBの上限のトリガーが返すエラー：詳細設計書 6章） */
 export const createErrorMessage = (message: string | undefined): string => {
   if (message?.includes('LIMIT_MAP_RATE')) return '短い時間にたくさん作りました。1分ほど待ってから作ってください'
-  if (message?.includes('LIMIT_MAPS')) return 'マップは10,000枚までです。いらないマップをゴミ箱へ入れてください'
+  if (message?.includes('LIMIT_MAPS')) return 'マップは10,000枚までです。ゴミ箱のマップを完全に削除すると、また作れます'
+  const nodeLimit = nodeLimitMessage(message)
+  if (nodeLimit) return nodeLimit
   return 'マップを作れませんでした。通信を確かめて、もう一度試してください'
 }
 

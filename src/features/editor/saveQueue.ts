@@ -3,6 +3,7 @@
 // - 追加・変更は親から順に、削除はそのあとに送る（子を先に送ると外部キーで失敗するため。
 //   削除を先に送ると、つなぎ替えたばかりの子まで連鎖で消えてしまうため）
 // - 失敗したら保存待ちに戻し、少し待って自動で送り直す
+import { nodeLimitMessage } from '../limits'
 import { parentsFirst } from './tree'
 import type { EditorNode } from './model'
 
@@ -161,6 +162,6 @@ export const statusLabel = (s: SaveStatus): string => {
     case 'saved':
       return `保存済み ${String(s.at.getHours()).padStart(2, '0')}:${String(s.at.getMinutes()).padStart(2, '0')}`
     case 'error':
-      return '保存できませんでした'
+      return nodeLimitMessage(s.message) ? '上限のため保存できません' : '保存できませんでした'
   }
 }

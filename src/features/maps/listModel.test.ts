@@ -110,6 +110,8 @@ describe('createErrorMessage', () => {
   })
   it('枚数の上限', () => {
     expect(createErrorMessage('LIMIT_MAPS')).toContain('10,000枚')
+    expect(createErrorMessage('LIMIT_MAPS')).toContain('完全に削除')
+    expect(createErrorMessage('LIMIT_USER_NODES')).toContain('ことばは全部で10,000個まで')
   })
   it('それ以外', () => {
     expect(createErrorMessage(undefined)).toContain('作れませんでした')
