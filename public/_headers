@@ -4,6 +4,8 @@
 # すべてのページ（/*）
 #   X-Frame-Options・frame-ancestors：他のサイトの中に埋め込ませない（クリックをだます攻撃を防ぐ）
 #   X-Content-Type-Options：ファイルの種類をブラウザに推測させない
+#   Strict-Transport-Security：一度来たブラウザには、1年間いつもhttpsで開かせる（2026-12-17追加）
+#     includeSubDomains は付けない（hodomap.com のほかの名前をまだ決めていないため）
 #   Referrer-Policy：他のサイトへ移るとき、見ていたページのアドレスを全部は渡さない
 #   Permissions-Policy：使わない機能（カメラ・マイク・位置情報）は最初から止める
 #   Content-Security-Policy：読み込んでよい場所を決める（外のスクリプトを動かさせない）
@@ -16,6 +18,7 @@
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://elizhyczfsdhjcurlovj.supabase.co wss://elizhyczfsdhjcurlovj.supabase.co; frame-src https://challenges.cloudflare.com; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
