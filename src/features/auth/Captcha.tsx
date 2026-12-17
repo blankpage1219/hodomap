@@ -14,6 +14,8 @@ type TurnstileApi = {
 
 const RELOAD_DELAY_MS = 3000
 const MAX_RELOADS = 2
+// この時間たっても成功も失敗も返ってこなければ、止まったとみなす（2026-12-17 本番で、返事がないまま止まるのを確認）
+const STALL_MS = 15000
 declare global {
   interface Window {
     turnstile?: TurnstileApi
@@ -64,6 +66,7 @@ export const Captcha = ({ siteKey, onToken, resetKey }: Props) => {
     let id: string | null = null
     let alive = true
     let timer: number | undefined
+    let stall: number | undefined
     tokenRef.current(null)
     loadTurnstile()
       .then((api) => {
@@ -74,16 +77,27 @@ export const Captcha = ({ siteKey, onToken, resetKey }: Props) => {
           language: 'ja',
           retry: 'auto',
           callback: (token: string) => {
+            if (stall) window.clearTimeout(stall)
             setFailure(null)
             tokenRef.current(token)
           },
           'expired-callback': () => tokenRef.current(null),
           'error-callback': (code: string) => {
+            if (stall) window.clearTimeout(stall)
             tokenRef.current(null)
             setFailure(String(code || 'error'))
             return true // こちらで扱ったことをTurnstileに伝える（やり直しはTurnstileに任せる）
           },
         })
+        // 返事がないまま止まったら、1回だけ自動で作り直す。それでもだめなら「もう一度確認する」を出す
+        stall = window.setTimeout(() => {
+          if (!alive) return
+          setFailure('timeout')
+          if (reloads.current < MAX_RELOADS) {
+            reloads.current += 1
+            setAttempt((a) => a + 1)
+          }
+        }, STALL_MS)
       })
       .catch(() => {
         if (!alive) return
@@ -97,6 +111,7 @@ export const Captcha = ({ siteKey, onToken, resetKey }: Props) => {
     return () => {
       alive = false
       if (timer) window.clearTimeout(timer)
+      if (stall) window.clearTimeout(stall)
       if (id && window.turnstile) window.turnstile.remove(id)
     }
   }, [siteKey, resetKey, attempt])

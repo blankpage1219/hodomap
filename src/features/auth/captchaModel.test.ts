@@ -28,6 +28,9 @@ describe('captchaFailureMessage（確認に失敗したとき）', () => {
   it('読み込めなかったとき', () => {
     expect(captchaFailureMessage('load')).toContain('読み込めませんでした')
   })
+  it('返事がないまま止まったとき', () => {
+    expect(captchaFailureMessage('timeout')).toContain('時間がかかっています')
+  })
   it('Cloudflareの番号を出す', () => {
     expect(captchaFailureMessage('110200')).toContain('番号 110200')
   })

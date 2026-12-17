@@ -22,4 +22,6 @@ export const captchaProblem = (enabled: boolean, token: string | null): string |
 export const captchaFailureMessage = (code: string): string =>
   code === 'load'
     ? 'ロボットよけの確認を読み込めませんでした。通信を確かめてください。広告ブロックを使っていれば、止めてみてください。'
-    : `ロボットよけの確認がうまくいっていません（番号 ${code}）。`
+    : code === 'timeout'
+      ? 'ロボットよけの確認に時間がかかっています。'
+      : `ロボットよけの確認がうまくいっていません（番号 ${code}）。`
