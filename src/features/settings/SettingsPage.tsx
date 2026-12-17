@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSession } from '../auth/useSession'
-import { failureCode, updatePassword } from '../auth/authApi'
+import { failureCode, sendReauthCode, updatePassword } from '../auth/authApi'
 import { authErrorMessage, checkNewPassword } from '../auth/authModel'
 import { NEW_PASSWORD_HINT, PasswordInput } from '../auth/PasswordInput'
 import { deleteAccount, saveShowGuide, signOut } from './settingsApi'
@@ -121,6 +121,8 @@ const GuideSection = ({ initial }: { initial: boolean }) => {
 /**
  * パスワードを決める・変える（2026-12-07）。メールアドレスで登録した人だけに出す。
  * 前のメールのリンクだけの方式で作ったアカウントはパスワードがないので、ここで初めて決めることもできる
+ * 2026-12-18：ログインから24時間以上たっていたら、メールに届く確認コードを入れてもらう（Secure password change）。
+ *   ロックしていないスマホを触られても、パスワードを変えて乗っ取られないように
  */
 const PasswordSection = ({ email }: { email: string }) => {
   const [open, setOpen] = useState(false)
@@ -129,10 +131,13 @@ const PasswordSection = ({ email }: { email: string }) => {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  // 確認コードを送ったあと（null＝まだ送っていない）
+  const [code, setCode] = useState<string | null>(null)
 
   const reset = () => {
     setPassword('')
     setConfirm('')
+    setCode(null)
     setError(null)
   }
 
@@ -144,15 +149,30 @@ const PasswordSection = ({ email }: { email: string }) => {
       setError(problem)
       return
     }
+    if (code !== null && code.trim() === '') {
+      setError('メールに届いた確認コードを入れてください')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
-      await updatePassword(password)
+      await updatePassword(password, code?.trim() || undefined)
       reset()
       setOpen(false)
       setDone(true)
     } catch (err) {
-      setError(authErrorMessage(failureCode(err), 'パスワードを変えられませんでした。時間をおいて試してください'))
+      const failure = failureCode(err)
+      if (failure === 'reauthentication_needed' && code === null) {
+        // ログインから時間がたっているので、本人確認のコードをメールに送る
+        try {
+          await sendReauthCode()
+          setCode('')
+        } catch (sendErr) {
+          setError(authErrorMessage(failureCode(sendErr), '確認コードを送れませんでした。時間をおいて試してください'))
+        }
+      } else {
+        setError(authErrorMessage(failure, 'パスワードを変えられませんでした。時間をおいて試してください'))
+      }
     } finally {
       setBusy(false)
     }
@@ -174,6 +194,24 @@ const PasswordSection = ({ email }: { email: string }) => {
             hint={NEW_PASSWORD_HINT}
           />
           <PasswordInput label="新しいパスワード（確認用）" value={confirm} onChange={setConfirm} autoComplete="new-password" disabled={busy} />
+          {code !== null && (
+            <div className={styles.codeField}>
+              <p className="sub">
+                安全のため、{email} に確認コードを送りました。届いた数字を入れて、もう一度「このパスワードにする」を押してください。
+              </p>
+              <label>
+                確認コード
+                <input
+                  value={code}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={10}
+                  disabled={busy}
+                  onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
+                />
+              </label>
+            </div>
+          )}
           {error && (
             <p className={styles.error} role="alert">
               {error}

@@ -86,6 +86,12 @@ export const authErrorMessage = (code: string | undefined, fallback: string): st
       return 'ロボットよけの確認がうまくいきませんでした。ページを開き直して試してください'
     case 'signup_disabled':
       return '今は新しい登録を受け付けていません'
+    case 'reauthentication_not_valid':
+      return '確認コードが違うか、期限が切れています。もう一度送って試してください'
+    case 'reauth_nonce_missing':
+      return '確認コードを入れてください'
+    case 'reauthentication_needed':
+      return '安全のため、本人の確認が必要です。設定画面からもう一度試してください'
     default:
       return fallback
   }

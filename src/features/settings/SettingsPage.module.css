@@ -107,3 +107,15 @@
   height: 20px;
   margin: 0;
 }
+
+/* パスワード変更の確認コード（2026-12-18） */
+.codeField label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.codeField input {
+  max-width: 12em;
+  letter-spacing: 0.1em;
+}

@@ -67,3 +67,10 @@ describe('googleLoginEnabled（「Googleで続ける」を出すか）', () => {
     expect(googleLoginEnabled({ VITE_GOOGLE_LOGIN: ' ON ' })).toBe(true)
   })
 })
+
+describe('authErrorMessage（パスワード変更の本人確認・2026-12-18）', () => {
+  it('確認コードのエラー', () => {
+    expect(authErrorMessage('reauthentication_not_valid', 'x')).toContain('確認コードが違う')
+    expect(authErrorMessage('reauth_nonce_missing', 'x')).toBe('確認コードを入れてください')
+  })
+})

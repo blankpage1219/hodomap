@@ -55,9 +55,19 @@ export const sendPasswordReset = async (email: string, captchaToken?: string): P
   fail(error)
 }
 
-/** ログイン中の人のパスワードを決める・変える（再設定の画面と設定画面で使う） */
-export const updatePassword = async (password: string): Promise<void> => {
-  const { error } = await db().auth.updateUser({ password })
+/**
+ * ログイン中の人のパスワードを決める・変える（再設定の画面と設定画面で使う）。
+ * 2026-12-18：Supabaseの「Secure password change」をオンにした。ログインから24時間以上たっていると
+ * reauthentication_needed で断られるので、sendReauthCode でメールに確認コードを送り、そのコード（nonce）を一緒に送る
+ */
+export const updatePassword = async (password: string, nonce?: string): Promise<void> => {
+  const { error } = await db().auth.updateUser(nonce ? { password, nonce } : { password })
+  fail(error)
+}
+
+/** パスワードを変える前の本人確認のコードを、登録したメールアドレスに送る（2026-12-18） */
+export const sendReauthCode = async (): Promise<void> => {
+  const { error } = await db().auth.reauthenticate()
   fail(error)
 }
 
