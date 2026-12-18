@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom'
 import { failureCode, resendConfirmation, signInWithGoogle, signInWithPassword, signUp } from './authApi'
 import { authErrorMessage, checkNewPassword, googleLoginEnabled, looksLikeEmail } from './authModel'
 import { Captcha } from './Captcha'
-import { captchaProblem, captchaSiteKey } from './captchaModel'
+import { CAPTCHA_TIMEOUT_MESSAGE, captchaSiteKey } from './captchaModel'
+import { useCaptchaToken } from './useCaptchaToken'
 import { NEW_PASSWORD_HINT, PasswordInput } from './PasswordInput'
 import styles from './Auth.module.css'
 
@@ -25,14 +26,9 @@ export const LoginPage = ({ mode }: { mode: Mode }) => {
   const [needsConfirm, setNeedsConfirm] = useState<'sent' | 'not-confirmed' | null>(null)
   const [resent, setResent] = useState(false)
   // ロボットよけ（鍵があるときだけ）。合言葉は1回しか使えないので、送るたびに取り直す
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
-  const [captchaRound, setCaptchaRound] = useState(0)
-  const takeToken = (): string | undefined => {
-    const t = captchaToken ?? undefined
-    setCaptchaToken(null)
-    setCaptchaRound((n) => n + 1)
-    return t
-  }
+  const captcha = useCaptchaToken(CAPTCHA_KEY !== null)
+  // ロボットよけの確認が終わるのを待っているあいだ（ボタンに「確認しています…」と出す）
+  const [waitingCaptcha, setWaitingCaptcha] = useState(false)
 
   const google = async () => {
     setError(null)
@@ -61,20 +57,23 @@ export const LoginPage = ({ mode }: { mode: Mode }) => {
       setError('パスワードを入れてください')
       return
     }
-    const waiting = captchaProblem(CAPTCHA_KEY !== null, captchaToken)
-    if (waiting) {
-      setError(waiting)
+    setBusy(true)
+    // 確認がまだなら、エラーにせず届くまで待つ（自動入力ですぐ押したとき）
+    setWaitingCaptcha(true)
+    const token = await captcha.take()
+    setWaitingCaptcha(false)
+    if (token === null) {
+      setError(CAPTCHA_TIMEOUT_MESSAGE)
+      setBusy(false)
       return
     }
-
-    setBusy(true)
     try {
       if (isSignup) {
-        await signUp(email, password, takeToken())
+        await signUp(email, password, token)
         setNeedsConfirm('sent')
       } else {
         // 成功するとログイン状態になり、門番（GuestOnly）が /maps へ移す
-        await signInWithPassword(email, password, takeToken())
+        await signInWithPassword(email, password, token)
       }
     } catch (err) {
       const code = failureCode(err)
@@ -87,13 +86,13 @@ export const LoginPage = ({ mode }: { mode: Mode }) => {
 
   const resend = async () => {
     setError(null)
-    const waiting = captchaProblem(CAPTCHA_KEY !== null, captchaToken)
-    if (waiting) {
-      setError(waiting)
+    const token = await captcha.take()
+    if (token === null) {
+      setError(CAPTCHA_TIMEOUT_MESSAGE)
       return
     }
     try {
-      await resendConfirmation(email, takeToken())
+      await resendConfirmation(email, token)
       setResent(true)
     } catch (err) {
       setError(authErrorMessage(failureCode(err), 'メールを送れませんでした。時間をおいて試してください'))
@@ -118,7 +117,7 @@ export const LoginPage = ({ mode }: { mode: Mode }) => {
               {error}
             </p>
           )}
-          {CAPTCHA_KEY && !resent && <Captcha siteKey={CAPTCHA_KEY} onToken={setCaptchaToken} resetKey={captchaRound} />}
+          {CAPTCHA_KEY && !resent && <Captcha siteKey={CAPTCHA_KEY} onToken={captcha.onToken} resetKey={captcha.round} />}
           <div className={styles.links}>
             {resent ? (
               <span>もう一度送りました。</span>
@@ -177,14 +176,14 @@ export const LoginPage = ({ mode }: { mode: Mode }) => {
           {isSignup && (
             <PasswordInput label="パスワード（確認用）" value={confirm} onChange={setConfirm} autoComplete="new-password" disabled={busy} />
           )}
-          {CAPTCHA_KEY && <Captcha siteKey={CAPTCHA_KEY} onToken={setCaptchaToken} resetKey={captchaRound} />}
+          {CAPTCHA_KEY && <Captcha siteKey={CAPTCHA_KEY} onToken={captcha.onToken} resetKey={captcha.round} />}
           {error && (
             <p className={styles.error} role="alert">
               {error}
             </p>
           )}
           <button type="submit" className={styles.wide} disabled={busy}>
-            {busy ? (isSignup ? '登録しています…' : 'ログインしています…') : isSignup ? '登録する' : 'ログイン'}
+            {waitingCaptcha ? '確認しています…' : busy ? (isSignup ? '登録しています…' : 'ログインしています…') : isSignup ? '登録する' : 'ログイン'}
           </button>
         </form>
 

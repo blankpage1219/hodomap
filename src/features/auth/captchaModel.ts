@@ -25,3 +25,7 @@ export const captchaFailureMessage = (code: string): string =>
     : code === 'timeout'
       ? 'ロボットよけの確認に時間がかかっています。'
       : `ロボットよけの確認がうまくいっていません（番号 ${code}）。`
+
+/** 押したあと待っても、ロボットよけの確認が終わらなかったとき（2026-12-18） */
+export const CAPTCHA_TIMEOUT_MESSAGE =
+  'ロボットよけの確認が終わりませんでした。下の「もう一度確認する」を押すか、ページを開き直して試してください'

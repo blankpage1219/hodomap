@@ -5,7 +5,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { failureCode, sendPasswordReset, updatePassword } from './authApi'
 import { authErrorMessage, checkNewPassword, looksLikeEmail } from './authModel'
 import { Captcha } from './Captcha'
-import { captchaProblem, captchaSiteKey } from './captchaModel'
+import { CAPTCHA_TIMEOUT_MESSAGE, captchaSiteKey } from './captchaModel'
+import { useCaptchaToken } from './useCaptchaToken'
 import { NEW_PASSWORD_HINT, PasswordInput } from './PasswordInput'
 import { useSession } from './useSession'
 import styles from './Auth.module.css'
@@ -19,8 +20,8 @@ export const ForgotPasswordPage = () => {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // ロボットよけ（鍵があるときだけ）。再設定のメールの連打を防ぐ
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
-  const [captchaRound, setCaptchaRound] = useState(0)
+  const captcha = useCaptchaToken(CAPTCHA_KEY !== null)
+  const [waitingCaptcha, setWaitingCaptcha] = useState(false)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -30,15 +31,16 @@ export const ForgotPasswordPage = () => {
       setError('メールアドレスの形になっていません')
       return
     }
-    const waiting = captchaProblem(CAPTCHA_KEY !== null, captchaToken)
-    if (waiting) {
-      setError(waiting)
+    setBusy(true)
+    // 確認がまだなら、エラーにせず届くまで待つ（2026-12-18）
+    setWaitingCaptcha(true)
+    const token = await captcha.take()
+    setWaitingCaptcha(false)
+    if (token === null) {
+      setError(CAPTCHA_TIMEOUT_MESSAGE)
+      setBusy(false)
       return
     }
-    const token = captchaToken ?? undefined
-    setCaptchaToken(null)
-    setCaptchaRound((n) => n + 1)
-    setBusy(true)
     try {
       await sendPasswordReset(email, token)
       setSent(true)
@@ -77,14 +79,14 @@ export const ForgotPasswordPage = () => {
                 placeholder="you@example.com"
               />
             </div>
-            {CAPTCHA_KEY && <Captcha siteKey={CAPTCHA_KEY} onToken={setCaptchaToken} resetKey={captchaRound} />}
+            {CAPTCHA_KEY && <Captcha siteKey={CAPTCHA_KEY} onToken={captcha.onToken} resetKey={captcha.round} />}
             {error && (
               <p className={styles.error} role="alert">
                 {error}
               </p>
             )}
             <button type="submit" className={styles.wide} disabled={busy}>
-              {busy ? '送っています…' : '再設定のメールを送る'}
+              {waitingCaptcha ? '確認しています…' : busy ? '送っています…' : '再設定のメールを送る'}
             </button>
           </form>
         )}
