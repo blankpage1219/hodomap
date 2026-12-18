@@ -42,6 +42,17 @@ export const hintFor = (type: MapType, node: EditorNode, byId: ReadonlyMap<strin
   return CHILD_HINT[type]
 }
 
+/**
+ * 3分けの見出しが、最初に入っている文字（事実・気持ち・やること）のままか。
+ * そのままの間は、薄い字の案内として見せる（2026-12-19 諒さん：案B。白い字で最初から入っていて分かりにくかった）。
+ * 書き換えたら、ふつうのことばとして見せる
+ */
+export const isGuideHeading = (type: MapType, node: EditorNode, byId: ReadonlyMap<string, EditorNode>): boolean => {
+  if (type !== 'three_split' || node.parentId === null) return false
+  if (byId.get(node.parentId)?.isRoot !== true) return false
+  return Object.hasOwn(THREE_SPLIT_HINT, node.content.trim())
+}
+
 /** 真ん中のすぐ下にある祖先（3分けの見出し）を探す。自分が見出しなら null（見出しの下ではない） */
 const headingOf = (node: EditorNode, byId: ReadonlyMap<string, EditorNode>): EditorNode | null => {
   let current = node

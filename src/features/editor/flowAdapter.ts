@@ -1,6 +1,6 @@
 // 画面側のノード（EditorNode）を、React Flowが描ける形（ノードと線）に変える
 import type { Edge, Node } from '@xyflow/react'
-import { hintFor } from './guide'
+import { hintFor, isGuideHeading } from './guide'
 import { computeLayout } from './layout'
 import { layoutKindOf, type EditorNode, type LayoutKind, type MapType } from './model'
 import { sanitize } from './tree'
@@ -12,6 +12,8 @@ export type MindNodeData = {
   layout: LayoutKind
   /** 空のときに薄く出す問いかけ（guide.ts）。ガイドをオフにしたときは、真ん中だけ「テーマを入力」、ほかは空 */
   hint: string
+  /** 3分けの見出しが最初の文字のままか。そのままの間は薄い字で見せる（guide.ts） */
+  guideHeading: boolean
 }
 
 export type MindFlowNode = Node<MindNodeData, 'mind'>
@@ -35,7 +37,13 @@ export const toFlow = (
       id: n.id,
       type: 'mind',
       position: positions.get(n.id) ?? { x: 0, y: 0 },
-      data: { content: n.content, isRoot: n.isRoot, layout, hint: options.guide ? hintFor(type, n, byId) : n.isRoot ? PLAIN_ROOT_HINT : '' },
+      data: {
+        content: n.content,
+        isRoot: n.isRoot,
+        layout,
+        hint: options.guide ? hintFor(type, n, byId) : n.isRoot ? PLAIN_ROOT_HINT : '',
+        guideHeading: isGuideHeading(type, n, byId),
+      },
     })),
     edges: nodes
       .filter((n) => n.parentId !== null)

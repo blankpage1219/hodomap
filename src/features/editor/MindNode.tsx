@@ -22,7 +22,7 @@ export const MindNode = memo(({ id, data, selected }: NodeProps<MindFlowNode>) =
       {editing ? (
         <NodeTextEditor id={id} initial={data.content} hint={data.hint} />
       ) : (
-        <span className={empty ? styles.placeholder : undefined}>
+        <span className={empty || data.guideHeading ? styles.placeholder : undefined}>
           {empty ? data.hint || '（空）' : data.content}
         </span>
       )}

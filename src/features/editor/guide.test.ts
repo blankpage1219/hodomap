@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hintFor } from './guide'
+import { hintFor, isGuideHeading } from './guide'
 import type { EditorNode, MapType } from './model'
 import { node, root } from './testNodes'
 
@@ -66,5 +66,22 @@ describe('hintFor', () => {
     for (const type of ['radial', 'logic_tree', 'why_tree', 'three_split'] as MapType[]) {
       for (const n of nodes) expect([...hintFor(type, n, byId)].length).toBeLessThanOrEqual(10)
     }
+  })
+})
+
+describe('isGuideHeading', () => {
+  it('3分けの見出しが最初の文字のままなら、薄い字の案内にする', () => {
+    const nodes = [root(), node('fact', 'root', { content: '事実' }), node('feel', 'root', { content: ' 気持ち ' }), node('todo', 'root', { content: 'やること' })]
+    const byId = mapOf(nodes)
+    expect(['fact', 'feel', 'todo'].map((id) => isGuideHeading('three_split', byId.get(id)!, byId))).toEqual([true, true, true])
+  })
+
+  it('書き換えた見出し・見出しの下・真ん中・ほかの形は、ふつうのことば', () => {
+    const nodes = [root('root', { content: '事実' }), node('h', 'root', { content: '起きたこと' }), node('c', 'h', { content: '事実' }), node('fact', 'root', { content: '事実' })]
+    const byId = mapOf(nodes)
+    expect(isGuideHeading('three_split', byId.get('h')!, byId)).toBe(false)
+    expect(isGuideHeading('three_split', byId.get('c')!, byId)).toBe(false)
+    expect(isGuideHeading('three_split', byId.get('root')!, byId)).toBe(false)
+    expect(isGuideHeading('logic_tree', byId.get('fact')!, byId)).toBe(false)
   })
 })
