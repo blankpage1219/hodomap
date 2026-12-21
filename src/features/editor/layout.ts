@@ -3,13 +3,13 @@
 // その下の枝は「動かしたノードを起点に」並べる。浮いたノードの枝も同じ。
 import { hierarchy, tree, type HierarchyPointNode } from 'd3-hierarchy'
 import { childrenMap, sanitize } from './tree'
-import { layoutKindOf, type EditorNode, type MapType } from './model'
+import { layoutKindOf, type EditorNode, type LayoutKind, type MapType } from './model'
 
 export type Point = { x: number; y: number }
 
 export const TREE_GAP_X = 240 // 階層の間隔（横）
 export const TREE_GAP_Y = 64 // 兄弟の間隔（縦）
-export const RADIAL_GAP = 200 // 放射型の1段ごとの半径
+export const RADIAL_GAP = 100 // 放射型の1段ごとの半径（2026-12-21 諒さん：スマホで拡大・縮小が増えるので200から半分に）
 
 // ノードの高さの見積もり（画面のノードは幅180pxで折り返すので、文字数から行数を見積もる）
 const CHARS_PER_LINE = 10
@@ -41,7 +41,14 @@ type Box = { x: number; y: number; w: number; h: number } // x・yは真ん中
 const OVERLAP_GAP = 8 // 重なりとみなす、ノードどうしのすき間
 const CELL = 200 // 重なりを速く調べるための升目の大きさ
 
-const boxOf = (n: EditorNode, p: Point): Box => ({ x: p.x, y: p.y, w: estimateWidth(n.content), h: estimateHeight(n.content) })
+/**
+ * 放射型の空のことばは、問いかけや入力欄が出るので、文字がなくても幅いっぱいになる。
+ * 細いとみなすと、足した直後の入力欄が真ん中や兄弟に重なる（半径を100にしたため・2026-12-21）
+ */
+const boxWidth = (n: EditorNode, kind: LayoutKind): number =>
+  kind === 'radial' && n.content.trim() === '' ? MAX_WIDTH : estimateWidth(n.content)
+
+const boxOf = (n: EditorNode, p: Point, kind: LayoutKind): Box => ({ x: p.x, y: p.y, w: boxWidth(n, kind), h: estimateHeight(n.content) })
 
 const overlaps = (a: Box, b: Box) =>
   Math.abs(a.x - b.x) * 2 < a.w + b.w + OVERLAP_GAP * 2 && Math.abs(a.y - b.y) * 2 < a.h + b.h + OVERLAP_GAP * 2
@@ -69,7 +76,8 @@ class BoxGrid {
   }
 }
 
-const MAX_PUSH = 200 // ずらす回数の上限（無限ループしないための守り）
+const RADIAL_PUSH = 16 // 放射型で、ぶつかったときに外側へ1回にずらす長さ。大きいと必要以上に遠くなる
+const MAX_PUSH = 600 // ずらす回数の上限（無限ループしないための守り）
 
 type Item = { node: EditorNode; children: Item[] }
 
@@ -118,7 +126,7 @@ export const computeLayout = (type: MapType, rawNodes: readonly EditorNode[]): M
   const positions = new Map<string, Point>()
   // 手で動かしたノードは先に場所が決まっているので、自動で置くノードはそれをよけて置く
   const grid = new BoxGrid()
-  for (const n of nodes) if (n.x !== null && n.y !== null) grid.add(boxOf(n, { x: n.x, y: n.y }))
+  for (const n of nodes) if (n.x !== null && n.y !== null) grid.add(boxOf(n, { x: n.x, y: n.y }, kind))
   const center = (() => {
     const r = nodes.find((n) => n.isRoot)
     return r && r.x !== null && r.y !== null ? { x: r.x, y: r.y } : { x: 0, y: 0 }
@@ -126,7 +134,7 @@ export const computeLayout = (type: MapType, rawNodes: readonly EditorNode[]): M
 
   /** 自動で置くノードが何かとぶつかったら、ツリーは下へ、放射型は外側へずらす */
   const avoid = (n: EditorNode, p: Point): Point => {
-    const box = boxOf(n, p)
+    const box = boxOf(n, p, kind)
     for (let i = 0; i < MAX_PUSH; i++) {
       const other = grid.hit(box)
       if (!other) break
@@ -136,8 +144,8 @@ export const computeLayout = (type: MapType, rawNodes: readonly EditorNode[]): M
         const dx = box.x - center.x
         const dy = box.y - center.y
         const len = Math.hypot(dx, dy) || 1
-        box.x += (dx / len) * (box.h + OVERLAP_GAP)
-        box.y += (dy / len) * (box.h + OVERLAP_GAP)
+        box.x += (dx / len) * RADIAL_PUSH
+        box.y += (dy / len) * RADIAL_PUSH
       }
     }
     grid.add(box)

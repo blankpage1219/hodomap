@@ -81,6 +81,26 @@ describe('手で動かしたノードとの重なり', () => {
     expect(Math.hypot(pos.get('b')!.x, pos.get('b')!.y)).toBeGreaterThan(Math.hypot(spot.x, spot.y))
   })
 
+  it('放射型：足したばかりの空のことば（入力欄は幅いっぱい）が、真ん中や兄弟に重ならない', () => {
+    for (let count = 1; count <= 8; count++) {
+      const kids = Array.from({ length: count }, (_, i) =>
+        node(`c${i}`, 'r', { sortOrder: i, content: i === count - 1 ? '' : '残業が多い' }),
+      )
+      const nodes = [root('r', { content: '仕事のモヤモヤ' }), ...kids]
+      const pos = computeLayout('radial', nodes)
+      const added = kids[count - 1]
+      const p = pos.get(added.id)!
+      for (const other of nodes) {
+        if (other.id === added.id) continue
+        const q = pos.get(other.id)!
+        const hit =
+          Math.abs(p.x - q.x) * 2 < 180 + estimateWidth(other.content) &&
+          Math.abs(p.y - q.y) * 2 < estimateHeight('') + estimateHeight(other.content)
+        expect(hit, `${count}個目が${other.id}と重なる`).toBe(false)
+      }
+    }
+  })
+
   it('重なっていなければ、自動配置の位置は変わらない', () => {
     const nodes = [root('r'), node('a', 'r'), node('b', 'r', { sortOrder: 1 }), node('c', 'r', { sortOrder: 2 })]
     const plain = computeLayout('logic_tree', nodes)

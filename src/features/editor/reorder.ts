@@ -10,7 +10,7 @@ export type Slot = { index: number; line: { from: Point; to: Point } }
 
 const LINE_EXTRA = 12 // 線を、動かしているノードの幅より左右にこれだけ長くする
 const TREE_NEAR_X = TREE_GAP_X * 0.4 // 兄弟の列から横にこれ以上離れたら、入れ替えではなく自由な移動
-const RADIAL_NEAR = RADIAL_GAP * 0.4 // 兄弟の円からこれ以上離れたら、自由な移動
+const RADIAL_NEAR = RADIAL_GAP * 0.6 // 兄弟の円からこれ以上離れたら、自由な移動（半径を半分にしたぶん、指で狙いにくくならないよう割合は広め）
 const RADIAL_MARGIN = 0.35 // 放射型で、兄弟の並びの端からどこまでを「近い」とするか（角度）
 
 const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length
