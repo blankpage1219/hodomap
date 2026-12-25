@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canDeleteAccount, deleteErrorMessage, loginMethodLabel, needsPasswordToDelete, showGuideOf } from './settingsModel'
+import { canDeleteAccount, deleteErrorMessage, feedbackMailto, loginMethodLabel, needsPasswordToDelete, showGuideOf } from './settingsModel'
 
 describe('canDeleteAccount', () => {
   it('「削除」と入れたときだけ押せる', () => {
@@ -49,5 +49,15 @@ describe('deleteErrorMessage', () => {
     expect(deleteErrorMessage('reauth_required')).toContain('ログインし直して')
     expect(deleteErrorMessage('delete_failed')).toContain('時間をおいて')
     expect(deleteErrorMessage('なにか')).toContain('時間をおいて')
+  })
+})
+
+describe('feedbackMailto', () => {
+  it('送り先・件名・書き方の見本が入る', () => {
+    const url = new URL(feedbackMailto())
+    expect(url.protocol).toBe('mailto:')
+    expect(url.pathname).toBe('hello@hodomap.com')
+    expect(url.searchParams.get('subject')).toBe('【ほどマップ】ご意見・不具合の報告')
+    expect(url.searchParams.get('body')).toContain('■ 何をしようとしたとき')
   })
 })

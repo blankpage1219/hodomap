@@ -6,7 +6,7 @@ import { failureCode, sendReauthCode, updatePassword } from '../auth/authApi'
 import { authErrorMessage, checkNewPassword } from '../auth/authModel'
 import { NEW_PASSWORD_HINT, PasswordInput } from '../auth/PasswordInput'
 import { deleteAccount, saveShowGuide, signOut } from './settingsApi'
-import { canDeleteAccount, DELETE_WORD, deleteErrorMessage, loginMethodLabel, needsPasswordToDelete, showGuideOf } from './settingsModel'
+import { canDeleteAccount, DELETE_WORD, deleteErrorMessage, FEEDBACK_EMAIL, feedbackMailto, loginMethodLabel, needsPasswordToDelete, showGuideOf } from './settingsModel'
 import styles from './SettingsPage.module.css'
 
 export const SettingsPage = () => {
@@ -50,6 +50,17 @@ export const SettingsPage = () => {
       {user && ((user.app_metadata?.providers as string[] | undefined) ?? []).includes('email') && (
         <PasswordSection email={user.email ?? ''} />
       )}
+
+      <section className={styles.section} aria-labelledby="feedback-title">
+        <h2 id="feedback-title" className={styles.heading}>
+          ご意見・不具合の報告
+        </h2>
+        <p className="sub">困ったことや、使いにくいところがあれば教えてください。メールアプリが開きます。</p>
+        <p>
+          <a href={feedbackMailto()}>メールで送る</a>
+        </p>
+        <p className="sub">開かないときは、{FEEDBACK_EMAIL} へ送ってください。</p>
+      </section>
 
       <section className={styles.section} aria-labelledby="danger-title">
         <h2 id="danger-title" className={styles.heading}>

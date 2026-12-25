@@ -39,3 +39,22 @@ export const loginMethodLabel = (providers: readonly string[] | undefined): stri
  */
 export const showGuideOf = (metadata: Readonly<Record<string, unknown>> | null | undefined): boolean =>
   metadata?.show_guide !== false
+
+/** ご意見・不具合の報告の送り先（2026-12-25） */
+export const FEEDBACK_EMAIL = 'hello@hodomap.com'
+
+/** メールアプリを開くリンク。件名と、書き方の見本を先に入れておく（2026-12-25） */
+export const feedbackMailto = (): string => {
+  const subject = '【ほどマップ】ご意見・不具合の報告'
+  const body = [
+    '分かるところだけで大丈夫です。',
+    '',
+    '■ 何をしようとしたとき：',
+    '',
+    '■ どうなったか・困ったこと：',
+    '',
+    '■ 使っている端末（例：iPhone、Android、パソコン）：',
+    '',
+  ].join('\r\n')
+  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
