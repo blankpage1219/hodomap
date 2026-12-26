@@ -1,6 +1,6 @@
 # バックアップと復元（詳細設計書 8章）
 
-2026-12-07にひな形を作成。2026-12-16：hodomap-backup（Private）を作成、鍵を作成（諒さん）。**まだ動いていない**（下の「準備」をしてから動く）。公開前に一度、復元テストをする。
+2026-12-07にひな形を作成。2026-12-16：hodomap-backup（Private）を作成、鍵を作成（諒さん）。2026-12-20：初めて成功（#4）。公開前に一度、復元テストをする（下の「復元のしかた」）。
 
 ## しくみ
 
@@ -28,19 +28,18 @@
 
 ## 復元のしかた（公開前に一度、別のプロジェクトで試す）
 
-1. Supabaseで**新しいプロジェクト**を作る（テスト用。終わったら消す）
-2. **表の作りを入れる**：`supabase/migrations` のSQLを古い順に流す（`supabase db push --db-url <新しいプロジェクト>`、またはSQL Editorに順に貼る）
-3. **開ける**（Macで）
+手順は `restore-test.sh` にまとめてある（2026-12-27）。止まる仕組み（本番の接続先・`[ ]` が残った接続文字列・中身があるDBには入れない）つき。
+
+1. Supabaseで**空のテスト用プロジェクト**を用意する（今は `hodomap-restore-test`。終わったら消す）
+2. その **Connect → Session pooler** の接続文字列を用意する。DBのパスワードは「Reset database password」で作り直して入れる（`[ ]` は残さない）
+3. `hodomap-backup` の `backups/` から、いちばん新しい `.sql.gz.age` をダウンロードする。開ける鍵を一時的にファイルにする（例：`~/hodomap-backup-key.txt`）
+4. リポジトリのいちばん上のフォルダで動かす。接続文字列は、打ったあとに聞かれる（画面にも履歴にも残らない）
    ```bash
-   age -d -i hodomap-backup-key.txt hodomap-YYYY-MM-DD.sql.gz.age | gunzip > data.sql
+   bash docs/backup/restore-test.sh ~/Downloads/hodomap-YYYY-MM-DD.sql.gz.age ~/hodomap-backup-key.txt
    ```
-4. **中身を入れる**（トリガーや上限チェックを止めて入れる）
-   ```bash
-   psql "<新しいプロジェクトの接続文字列>" -v ON_ERROR_STOP=1 --single-transaction \
-     -c 'set session_replication_role = replica' -f data.sql
-   ```
-5. 確かめる：マップ・ノード・タグの件数が元と同じか。ログインできるか
-6. `data.sql` と開ける鍵のファイルを消す
+   中では：開ける → `supabase/migrations` を古い順に流す → トリガーを止めて中身を入れる → 表ごとの行数をくらべる → 開けたファイルを消す
+5. 「すべての表で行数が同じでした」と出たら成功。開ける鍵のファイルを消し、テスト用プロジェクトを消す
+6. 本物で戻すとき（本当に壊れたとき）は、同じ手順を新しいプロジェクトに。そのあと、アプリの接続先（ビルド変数）・Redirect URLs・Edge Function・メールの設定を新しいプロジェクトに付け直す
 
 ## 公開前の復元テストで確かめること
 
