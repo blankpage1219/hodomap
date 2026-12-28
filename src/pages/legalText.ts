@@ -1,6 +1,6 @@
 // 利用規約とプライバシーポリシーの本文（2026-12-09 画面に入れた）
 // 元はNotionの「利用規約・プライバシーポリシー（たたき台）」。専門家の確認はまだ受けていない。
-// 【】の部分は公開前に埋める（運営者名・問い合わせ先・制定日など）。文章を直すときは、Notionとこのファイルの両方を直す
+// 文章を直すときは、Notionとこのファイルの両方を直す。制定日のあとに中身を変えたら、footerに改定日を足す
 
 export type LegalSection = {
   heading: string
@@ -56,6 +56,7 @@ export const PRIVACY: LegalDoc = {
         'Cloudflare（画面の配信、お問い合わせのメールの受け取り）',
         'Google（Googleログインを使う場合）',
         'Resend（登録の確認・パスワードの再設定など、ログインに関わるメールの送信）',
+        'Cloudflare Turnstile（登録・ログイン・パスワード再設定の画面で、ロボットによる不正な利用を防ぐため）',
       ],
     },
     {
@@ -83,7 +84,7 @@ export const PRIVACY: LegalDoc = {
       paragraphs: ['内容を変えるときは、本サービス上でお知らせします。'],
     },
   ],
-  footer: '【制定日】',
+  footer: '2027年1月1日 制定',
 }
 
 export const TERMS: LegalDoc = {
@@ -141,5 +142,5 @@ export const TERMS: LegalDoc = {
       paragraphs: ['この規約は日本法に従って解釈します。本サービスに関して争いが生じたときは、運営者の住所地を管轄する地方裁判所を第一審の専属的合意管轄裁判所とします。'],
     },
   ],
-  footer: '【制定日】',
+  footer: '2027年1月1日 制定',
 }

@@ -97,7 +97,7 @@ export const LandingPage = () => {
   )
 }
 
-/** S-07 利用規約・プライバシーポリシー（本文は legalText.ts。公開前に【】を埋める） */
+/** S-07 利用規約・プライバシーポリシー（本文は legalText.ts） */
 export const LegalPage = ({ kind }: { kind: 'terms' | 'privacy' }) => {
   const doc = kind === 'terms' ? TERMS : PRIVACY
   usePageMeta(`/${kind}`, doc.title)
