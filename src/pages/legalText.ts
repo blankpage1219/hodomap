@@ -57,6 +57,7 @@ export const PRIVACY: LegalDoc = {
         'Google（Googleログインを使う場合）',
         'Resend（登録の確認・パスワードの再設定など、ログインに関わるメールの送信）',
         'Cloudflare Turnstile（登録・ログイン・パスワード再設定の画面で、ロボットによる不正な利用を防ぐため）',
+        'GitHub（暗号化したバックアップの保管）',
       ],
     },
     {
