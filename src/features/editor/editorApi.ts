@@ -1,4 +1,5 @@
 // マップ画面の読み込み（基本設計書 5章「マップ：開く」）
+import { readAll } from '../../lib/batch'
 import { db } from '../../lib/supabase'
 import { isMapType } from '../maps/listModel'
 import type { EditorNode, MapType } from './model'
@@ -19,18 +20,24 @@ export const loadMap = async (mapId: string): Promise<LoadedMap> => {
   if (!map.data || !isMapType(map.data.type)) return { kind: 'notFound' }
   if (map.data.deleted_at) return { kind: 'inTrash' }
 
-  const nodes = await db()
-    .from('nodes')
-    .select('id, map_id, parent_id, is_root, content, x, y, sort_order')
-    .eq('map_id', mapId)
-  if (nodes.error) throw nodes.error
+  // 1回に読める行数に上限があるので、全部そろうまで続きを読む（並び順を決めないと、欠けや重なりが出る）
+  const rows = await readAll(async (from, to) => {
+    const { data, count, error } = await db()
+      .from('nodes')
+      .select('id, map_id, parent_id, is_root, content, x, y, sort_order', { count: 'exact' })
+      .eq('map_id', mapId)
+      .order('id')
+      .range(from, to)
+    if (error) throw error
+    return { rows: data, total: count ?? data.length }
+  })
 
   return {
     kind: 'ok',
     mapId,
     type: map.data.type,
     title: map.data.title,
-    nodes: nodes.data.map((r) => ({
+    nodes: rows.map((r) => ({
       id: r.id,
       mapId: r.map_id,
       parentId: r.parent_id,
