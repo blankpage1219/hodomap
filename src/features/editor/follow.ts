@@ -1,6 +1,7 @@
 // 文字を入れることばが画面の外にあるとき、見える位置まで画面を動かす（2026-12-30）
 // ことばが多いマップでは、足したことばが空いている場所を探して遠くに出ることがあり、どこに出たか分からなかった
-import type { Point } from './layout'
+import { TREE_GAP_X, type Point } from './layout'
+import type { LayoutKind } from './model'
 
 export type View = { x: number; y: number; zoom: number }
 export type Size = { width: number; height: number }
@@ -37,3 +38,13 @@ export const viewToShow = (at: Point, view: View, screen: Size): View | null => 
     zoom: view.zoom,
   }
 }
+
+const MAX_OPEN_ZOOM = 1.2
+
+/**
+ * マップを開いたときの、いちばん大きい拡大の具合。
+ * 横に広がる形（ツリー）は、真ん中とその先のことばが横に2つ並ぶ大きさまでにする。
+ * スマホで1.2倍のままだと、最初に「＋増やす」を押したとき真ん中が切れていた（2026-12-30）
+ */
+export const openMaxZoom = (kind: LayoutKind, screenWidth: number): number =>
+  kind === 'radial' ? MAX_OPEN_ZOOM : Math.min(MAX_OPEN_ZOOM, (screenWidth - MARGIN * 2) / (TREE_GAP_X + NODE.width))

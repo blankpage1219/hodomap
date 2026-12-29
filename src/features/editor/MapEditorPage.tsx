@@ -12,9 +12,10 @@ import { EditorMenu } from './EditorMenu'
 import { EditorToolbar } from './EditorToolbar'
 import { useEditorStore } from './editorStore'
 import { toFlow } from './flowAdapter'
-import { viewToShow } from './follow'
+import { openMaxZoom, viewToShow } from './follow'
 import type { Point } from './layout'
 import { MindNode } from './MindNode'
+import { layoutKindOf } from './model'
 import { SideEdge } from './SideEdge'
 import { MAX_TITLE } from './editorApi'
 import { findSlot, type Slot } from './reorder'
@@ -37,8 +38,8 @@ const isTouch = (e: { nativeEvent: Event }) => {
 const isPane = (target: EventTarget | null) =>
   target instanceof Element && target.classList.contains('react-flow__pane')
 
-/** 開いたときの、全体の合わせ方。余白は割合を文字で書く（React Flow 13では、数字だとピクセルの意味になり、0.2は余白なしになる） */
-const FIT_VIEW = { padding: '8%', maxZoom: 1.2 } as const
+/** 開いたときの余白。割合を文字で書く（React Flow 13では、数字だとピクセルの意味になり、0.2は余白なしになる） */
+const OPEN_PADDING = '8%'
 
 /** スマホで空白を長押ししたと見なす時間 */
 const LONG_PRESS_MS = 500
@@ -260,7 +261,7 @@ export const MapEditorPage = () => {
               onNodesChange={onNodesChange}
               nodeOrigin={[0.5, 0.5]} // 計算した位置をノードの真ん中に合わせる
               fitView
-              fitViewOptions={FIT_VIEW}
+              fitViewOptions={{ padding: OPEN_PADDING, maxZoom: openMaxZoom(type ? layoutKindOf(type) : 'radial', window.innerWidth) }}
               minZoom={0.1}
               maxZoom={2}
               zoomOnDoubleClick={false} // ダブルクリックは文字の編集に使う（詳細設計書 5章）
