@@ -1,0 +1,58 @@
+# pushのたびに自動で確かめる（2026-12-30）
+# - check：文法・テスト・型とビルド、部品の弱点（重いもの）
+# - codeql：コードの弱点探し（GitHubの道具。結果は Security → Code scanning に出る）
+# 注意：公開（Cloudflare）はこの結果を待たない。失敗のメールが来たら、直してpushし直す
+# 使う部品は、版名でなく中身の印（ハッシュ）で固定する。更新の提案はDependabotが出す
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 20 * * 0' # 毎週月曜 5:23（日本時間）。pushしない週も、新しく見つかった弱点に気づくため
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx vitest run
+      - run: npm run build
+      - name: 利用者に届く部品の弱点（中くらい以上で失敗）
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: 作るときの道具も含めた弱点（重いものだけ失敗）
+        run: npm audit --audit-level=high
+
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # 結果をSecurityの画面に書くため
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
