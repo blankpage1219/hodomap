@@ -8,14 +8,29 @@ export type Size = { width: number; height: number }
 const NODE: Size = { width: 180, height: 44 } // ことばの大きさの見積もり（幅は最大のとき）
 const MARGIN = 8
 
-/** ことば（真ん中がat）が画面に全部入っていれば null。はみ出していれば、動かしたあとの画面の位置 */
+/** 端からはみ出した分だけのずらす量。入っていれば0 */
+const nudge = (center: number, half: number, length: number): number => {
+  if (center - half < 0) return half - center
+  if (center + half > length) return length - half - center
+  return 0
+}
+
+/**
+ * ことば（真ん中がat）が画面に全部入っていれば null。はみ出していれば、動かしたあとの画面の位置。
+ * - 一部でも見えている：はみ出した分だけずらす（大きく動かすと、まわりのことばが見えなくなるため）
+ * - まったく見えない：横は真ん中、縦は上から3分の1に置く（スマホでは下半分がキーボードに隠れるため）
+ * 拡大の具合は変えない
+ */
 export const viewToShow = (at: Point, view: View, screen: Size): View | null => {
   const x = at.x * view.zoom + view.x
   const y = at.y * view.zoom + view.y
-  const w = (NODE.width * view.zoom) / 2 + MARGIN
-  const h = (NODE.height * view.zoom) / 2 + MARGIN
-  if (x - w >= 0 && x + w <= screen.width && y - h >= 0 && y + h <= screen.height) return null
-  // 大きさ（拡大の具合）は変えない。縦は上から3分の1に置く（スマホでは下半分がキーボードに隠れるため）
+  const w = (NODE.width * view.zoom) / 2
+  const h = (NODE.height * view.zoom) / 2
+  const dx = nudge(x, w + MARGIN, screen.width)
+  const dy = nudge(y, h + MARGIN, screen.height)
+  if (dx === 0 && dy === 0) return null
+  const outside = x + w <= 0 || x - w >= screen.width || y + h <= 0 || y - h >= screen.height
+  if (!outside) return { x: view.x + dx, y: view.y + dy, zoom: view.zoom }
   return {
     x: screen.width / 2 - at.x * view.zoom,
     y: screen.height / 3 - at.y * view.zoom,
