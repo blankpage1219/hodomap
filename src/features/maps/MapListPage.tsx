@@ -277,7 +277,11 @@ export const MapListPage = () => {
 
           {state.status === 'ready' && !hasAnyMap && (
             <div className={styles.center}>
-              <p>まだマップがありません</p>
+              <p>
+                まだマップがありません。
+                <br />
+                頭の中にあることを、1枚書き出してみましょう。
+              </p>
               <button type="button" onClick={openPicker}>
                 ＋ 新しく作る
               </button>

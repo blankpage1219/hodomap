@@ -37,6 +37,9 @@ const isTouch = (e: { nativeEvent: Event }) => {
 const isPane = (target: EventTarget | null) =>
   target instanceof Element && target.classList.contains('react-flow__pane')
 
+/** 開いたときの、全体の合わせ方。余白は割合を文字で書く（React Flow 13では、数字だとピクセルの意味になり、0.2は余白なしになる） */
+const FIT_VIEW = { padding: '8%', maxZoom: 1.2 } as const
+
 /** スマホで空白を長押ししたと見なす時間 */
 const LONG_PRESS_MS = 500
 
@@ -69,6 +72,8 @@ export const MapEditorPage = () => {
   const pressRef = useRef<{ timer: number; x: number; y: number } | null>(null)
   // 画面に触れている指の数。2本以上なら拡大・縮小なので、長押しとは見なさない（2026-12-11）
   const touchesRef = useRef(0)
+  // 文字を打っている途中で空白を押したか。そのときは打ち終えるだけにして、選んだままにする（次に「＋増やす」を押せるように）
+  const wasEditingRef = useRef(false)
   const cancelPress = () => {
     if (pressRef.current) window.clearTimeout(pressRef.current.timer)
     pressRef.current = null
@@ -255,7 +260,7 @@ export const MapEditorPage = () => {
               onNodesChange={onNodesChange}
               nodeOrigin={[0.5, 0.5]} // 計算した位置をノードの真ん中に合わせる
               fitView
-              fitViewOptions={{ padding: 0.2, maxZoom: 1.2 }}
+              fitViewOptions={FIT_VIEW}
               minZoom={0.1}
               maxZoom={2}
               zoomOnDoubleClick={false} // ダブルクリックは文字の編集に使う（詳細設計書 5章）
@@ -303,7 +308,13 @@ export const MapEditorPage = () => {
               onNodeDoubleClick={(_, node) => {
                 if (!useEditorStore.getState().connectingId) startEdit(node.id)
               }}
-              onPaneClick={() => (useEditorStore.getState().connectingId ? cancelConnect() : select(null))}
+              onPointerDownCapture={() => {
+                wasEditingRef.current = useEditorStore.getState().editingId !== null
+              }}
+              onPaneClick={() => {
+                if (useEditorStore.getState().connectingId) return cancelConnect()
+                if (!wasEditingRef.current) select(null)
+              }}
               onInit={setRf}
               // PC：空白をダブルクリックで、どこにもつながらない浮いたノードを作る
               onDoubleClick={(e) => {

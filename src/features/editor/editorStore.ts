@@ -2,6 +2,7 @@
 // マップを開いたらノードを全部読み込み、画面側で持つ。
 // 操作はまずここを変えて、すぐ表示に反映する。保存は後ろでSaveQueueが1本ずつ送る（待たせない）
 import { nodeLimitMessage } from '../limits'
+import { untouchedRoot } from './guide'
 import { create } from 'zustand'
 import { loadMap, saveMapTitle } from './editorApi'
 import type { EditorNode, MapType } from './model'
@@ -155,7 +156,11 @@ export const useEditorStore = create<EditorState>((set, get) => {
       try {
         const result = await loadMap(mapId)
         if (get().mapId !== mapId) return // 読み込み中に別のマップへ移った
-        if (result.kind === 'ok') set({ status: 'ready', type: result.type, title: result.title, nodes: result.nodes })
+        if (result.kind === 'ok') {
+          // 作ったままのマップは、すぐ書き始められるように真ん中の編集から始める
+          const start = untouchedRoot(result.type, result.nodes)?.id ?? null
+          set({ status: 'ready', type: result.type, title: result.title, nodes: result.nodes, selectedId: start, editingId: start })
+        }
         else set({ status: result.kind })
       } catch {
         if (get().mapId === mapId) set({ status: 'error' })

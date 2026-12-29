@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hintFor, isGuideHeading } from './guide'
+import { hintFor, isGuideHeading, untouchedRoot } from './guide'
 import type { EditorNode, MapType } from './model'
 import { node, root } from './testNodes'
 
@@ -83,5 +83,25 @@ describe('isGuideHeading', () => {
     expect(isGuideHeading('three_split', byId.get('c')!, byId)).toBe(false)
     expect(isGuideHeading('three_split', byId.get('root')!, byId)).toBe(false)
     expect(isGuideHeading('logic_tree', byId.get('fact')!, byId)).toBe(false)
+  })
+})
+
+describe('untouchedRoot（作ったままのマップか）', () => {
+  const split = [
+    root('r', { content: '' }),
+    node('a', 'r', { content: '事実' }),
+    node('b', 'r', { content: '気持ち' }),
+    node('c', 'r', { content: 'やること' }),
+  ]
+  it('作ったままなら、真ん中を返す', () => {
+    expect(untouchedRoot('radial', [root('r', { content: '' })])?.id).toBe('r')
+    expect(untouchedRoot('three_split', split)?.id).toBe('r')
+  })
+  it('真ん中を書いていたら null', () => {
+    expect(untouchedRoot('radial', [root('r', { content: '転職' })])).toBeNull()
+  })
+  it('真ん中が空でも、ほかに何か書いていたら null', () => {
+    expect(untouchedRoot('radial', [root('r', { content: '' }), node('a', 'r', { content: 'メモ' })])).toBeNull()
+    expect(untouchedRoot('three_split', [...split, node('d', 'a', { content: '会議が長い' })])).toBeNull()
   })
 })

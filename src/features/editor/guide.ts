@@ -66,3 +66,14 @@ const headingOf = (node: EditorNode, byId: ReadonlyMap<string, EditorNode>): Edi
   }
   return null
 }
+
+/**
+ * まだ何も書いていない、作ったままのマップか。真ん中が空で、ほかには最初から入っている見出し（3分け）しかない。
+ * このときは、開いてすぐ真ん中に文字を打てるようにする（2026-12-30。作った直後はボタンが全部灰色で、何をすればいいか分からなかった）
+ */
+export const untouchedRoot = (type: MapType, nodes: readonly EditorNode[]): EditorNode | null => {
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  const root = nodes.find((n) => n.isRoot)
+  if (!root || root.content.trim() !== '') return null
+  return nodes.every((n) => n === root || isGuideHeading(type, n, byId)) ? root : null
+}
