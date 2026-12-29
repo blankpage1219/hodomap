@@ -12,6 +12,7 @@ import { EditorMenu } from './EditorMenu'
 import { EditorToolbar } from './EditorToolbar'
 import { useEditorStore } from './editorStore'
 import { toFlow } from './flowAdapter'
+import { viewToShow } from './follow'
 import type { Point } from './layout'
 import { MindNode } from './MindNode'
 import { SideEdge } from './SideEdge'
@@ -158,6 +159,16 @@ export const MapEditorPage = () => {
   const base = useMemo(() => (type ? toFlow(type, nodes, { guide }) : { nodes: [], edges: [] }), [type, nodes, guide])
   const positions = useMemo(() => new Map(base.nodes.map((n) => [n.id, n.position])), [base])
 
+  // 文字を入れることばが画面の外にあったら、見える位置まで画面を動かす（足したことばが遠くに出たとき）
+  const canvasRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const at = editingId ? positions.get(editingId) : undefined
+    const canvas = canvasRef.current
+    if (!rf || !at || !canvas) return
+    const view = viewToShow(at, rf.getViewport(), { width: canvas.clientWidth, height: canvas.clientHeight })
+    if (view) void rf.setViewport(view, { duration: 200 })
+  }, [rf, editingId, positions])
+
   const flow = useMemo(() => {
     const f = base
     return {
@@ -222,7 +233,7 @@ export const MapEditorPage = () => {
 
       {status === 'ready' && (
         <>
-          <div className={styles.canvas}>
+          <div ref={canvasRef} className={styles.canvas}>
             {connectingId && (
               <div className={styles.connectBanner} role="status">
                 <span>つなぐ先のことばを選んでください</span>

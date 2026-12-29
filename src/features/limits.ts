@@ -1,7 +1,7 @@
 // DBの上限（トリガー）が返すエラーを、画面の言葉に直す（詳細設計書 6章・2026-12-17に1人あたりの上限を追加）
 // 上限の数を変えるときは、supabase/migrations の関数と一緒に変える
 
-export const MAX_NODES_PER_MAP = 5000
+export const MAX_NODES_PER_MAP = 1000
 export const MAX_NODES_PER_USER = 10000
 
 /** ことば（ノード）の上限に届いたときの文言。上限のエラーでなければ null */
