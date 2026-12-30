@@ -8,8 +8,12 @@
 //   パスワードがない人（Googleだけ）：10分以内にログインし直した人だけ消せる
 //   画面だけで確かめると、トークンを持っている人は画面を飛ばしてここを直接呼べるので、ここで確かめる
 //
-// 必要な環境変数（Supabaseが自動で入れる）：SUPABASE_URL、SUPABASE_ANON_KEY、SUPABASE_SERVICE_ROLE_KEY
-// service_roleキーはここ（サーバー側）だけで使う。画面のコードやGitHubには絶対に入れない
+// 2026-12-31：鍵を新しい形（sb_publishable_・sb_secret_）に移した。古い形（anon・service_role）は使わない
+//   古い形は2027年の早いうちに廃止予定。新しい形なら、漏れたときに1つずつ替えられる
+//
+// 必要な環境変数（Supabaseが自動で入れる）：SUPABASE_URL、SUPABASE_PUBLISHABLE_KEYS、SUPABASE_SECRET_KEYS
+//   KEYSの中身は {"default":"sb_…"} の形。鍵を作り直すときは、名前を default にするか、KEY_NAME を変える
+// secretキーは「自分の分だけ」の守り（RLS）を素通りできる。ここ（サーバー側）だけで使い、画面のコードやGitHubには絶対に入れない
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 // 画面（ブラウザ）から呼べるようにするための決まりごと（CORS）
@@ -21,11 +25,23 @@ const corsHeaders = {
 
 // Googleだけの人は、この時間内にログインし直していれば消せる
 const RECENT_SIGN_IN_MS = 10 * 60 * 1000
+// 使う鍵の名前（SupabaseのSettings → API Keys に出る名前）
+const KEY_NAME = 'default'
 // パスワードの長さの上限（Supabaseのパスワードは72バイトまで。大きすぎる入力で重くさせない）
 const MAX_PASSWORD_LENGTH = 200
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+
+/** 環境変数の {"default":"sb_…"} から、使う鍵を取り出す。なければ undefined */
+const keyOf = (envName: string): string | undefined => {
+  try {
+    const key = JSON.parse(Deno.env.get(envName) ?? '{}')?.[KEY_NAME]
+    return typeof key === 'string' && key !== '' ? key : undefined
+  } catch {
+    return undefined
+  }
+}
 
 const readPassword = async (req: Request): Promise<string | null> => {
   try {
@@ -45,12 +61,15 @@ Deno.serve(async (req) => {
   if (!authHeader?.startsWith('Bearer ')) return json(401, { error: 'unauthorized' })
 
   const url = Deno.env.get('SUPABASE_URL')
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  if (!url || !anonKey || !serviceKey) return json(500, { error: 'server misconfigured' })
+  const publishableKey = keyOf('SUPABASE_PUBLISHABLE_KEYS')
+  const secretKey = keyOf('SUPABASE_SECRET_KEYS')
+  if (!url || !publishableKey || !secretKey) {
+    console.error('missing keys', { url: !!url, publishable: !!publishableKey, secret: !!secretKey })
+    return json(500, { error: 'server misconfigured' })
+  }
 
   // 処理1：トークンで本人を確かめる。確かめられなければ401
-  const asUser = createClient(url, anonKey, {
+  const asUser = createClient(url, publishableKey, {
     global: { headers: { Authorization: authHeader } },
     auth: { persistSession: false },
   })
@@ -58,7 +77,7 @@ Deno.serve(async (req) => {
   if (userError || !userData.user) return json(401, { error: 'unauthorized' })
   const user = userData.user
 
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } })
+  const admin = createClient(url, secretKey, { auth: { persistSession: false } })
 
   // 処理2：本人かどうかを確かめ直す
   const hasPassword = (user.identities ?? []).some((i) => i.provider === 'email')
